@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171717" />
+    <link rel="icon" type="image/svg+xml" href="/assets/figma/next-dot.svg" />
+    <meta name="description" content="프로덕트 디자이너 정의진의 소개, 스킬, 경험과 워크체크·리베어·홈이즈·리핏 프로젝트를 만나보세요." />
+    <title>정의진 | 프로덕트 디자이너 포트폴리오</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <section id="file-preview" hidden lang="ko" style="max-width: 38rem; margin: 10vh auto; padding: 0 1.25rem; font: 1rem/1.7 system-ui, sans-serif">
+      <h1>디자인 포트폴리오</h1>
+      <p><a href="http://127.0.0.1:5173/">인트로 열기</a> · <a href="http://127.0.0.1:5173/projects/">프로젝트 목록 보기</a></p>
+      <p>미리보기가 열리지 않으면 <code>portfolio-web</code> 폴더의 터미널에서 로컬 서버를 켜고 위 링크를 눌러 주세요.</p>
+      <pre style="white-space: pre-wrap"><code>npm run dev -- --port 5173 --strictPort</code></pre>
+    </section>
+    <script>
+      if (window.location.protocol === 'file:') {
+        const help = document.getElementById('file-preview');
+        help.hidden = false;
+        const home = help.querySelector('a').href;
+        const probe = new Image();
+        probe.onload = () => window.location.replace(home);
+        probe.src = new URL('portfolios/covers/workcheck.jpg', home).href;
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

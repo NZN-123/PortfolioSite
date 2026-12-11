@@ -1,0 +1,246 @@
+.skill-motion-stage[data-motion-version='updated'] {
+  --skill-scrub: 1s linear var(--skill-scene-delay) both paused;
+  --skill-scene-delay: calc(-1s * var(--laptop-progress, 0));
+}
+
+.skill-motion-stage[data-motion-version='updated'] .skill-design-body {
+  grid-template-columns: minmax(0, .42fr) minmax(0, 1fr);
+}
+.skill-motion-stage[data-motion-version='updated'] .skill-layers {
+  padding-inline: 2cqw;
+  font-size: clamp(8px, 2.6cqw, 16px);
+}
+.skill-motion-stage[data-motion-version='updated'] .skill-layers span { white-space: normal; }
+.skill-design-goal { color: #5d6374; margin-block-end: 1cqw; word-break: keep-all; }
+.skill-design-priority, .skill-design-alignment { font-weight: 650; }
+.skill-design-priority { animation: skill-design-priority 1s linear both paused; }
+.skill-design-alignment {
+  color: #2c4483;
+  background: #e7edfb;
+  animation: skill-design-alignment 1s linear both paused;
+}
+.skill-motion-stage[data-motion-version='updated'] .skill-poster { width: min(68%, 39cqw); }
+.skill-motion-stage[data-motion-version='updated'] .skill-poster-type {
+  top: 20%;
+  left: 12%;
+  font-size: clamp(12px, 5.3cqw, 36px);
+  transform-origin: top left;
+  animation: skill-design-hierarchy 1s both paused;
+}
+.skill-poster-info {
+  position: absolute;
+  inset: 73% auto auto 12%;
+  padding: .25em .45em;
+  border-radius: .22em;
+  background: #fff4e3;
+  color: #332723;
+  font-size: clamp(8px, 2.1cqw, 14px);
+  font-weight: 650;
+  white-space: nowrap;
+  animation: skill-design-information 1s both paused;
+}
+.skill-motion-stage[data-motion-version='updated'] .skill-poster-guide {
+  top: 20%;
+  animation: skill-design-horizontal-guide 1s linear both paused;
+}
+.skill-poster-align-line {
+  position: absolute;
+  inset: 12% auto 10% 12%;
+  border-inline-start: 1px dashed #3764d1;
+  pointer-events: none;
+  animation: skill-design-vertical-guide 1s linear both paused;
+}
+.skill-motion-stage[data-motion-version='updated'] .skill-artboard .skill-scene-cursor {
+  animation: skill-design-work-cursor 1s both paused;
+}
+.skill-motion-stage[data-motion-version='updated'] :is(.skill-design-priority, .skill-design-alignment, .skill-poster-type,
+  .skill-poster-info, .skill-poster-guide, .skill-poster-align-line, .skill-artboard .skill-scene-cursor) {
+  animation-delay: var(--skill-scene-delay);
+}
+@keyframes skill-design-priority {
+  12%, 49% { color: #2c4483; background: #e7edfb; }
+  0%, 55%, 100% { color: inherit; background: transparent; }
+}
+@keyframes skill-design-alignment {
+  0%, 51% { color: #303242; background: transparent; }
+  58%, 100% { color: #2c4483; background: #e7edfb; }
+}
+@keyframes skill-design-hierarchy {
+  0%, 22% { transform: translate(2.5cqw, 5cqw) scale(.76); outline-color: transparent; }
+  26% { outline-color: #3764d1; }
+  48%, 57% { transform: none; outline-color: #3764d1; }
+  66%, 100% { transform: none; outline-color: transparent; }
+}
+@keyframes skill-design-information {
+  0%, 59% { transform: translate(4cqw, -2.5cqw); }
+  80%, 100% { transform: none; }
+}
+@keyframes skill-design-horizontal-guide {
+  0%, 30%, 66%, 100% { opacity: 0; }
+  43%, 52% { opacity: .8; }
+}
+@keyframes skill-design-vertical-guide {
+  0%, 62% { opacity: 0; }
+  77%, 88% { opacity: .9; }
+  100% { opacity: .55; }
+}
+/* Both drag targets and the pointer use the poster as their coordinate system. */
+@keyframes skill-design-work-cursor {
+  0% { left: 70%; top: 77%; }
+  22% { left: calc(12% + 6.5cqw); top: calc(20% + 7cqw); }
+  48% { left: calc(12% + 4cqw); top: calc(20% + 2cqw); }
+  59% { left: calc(12% + 8cqw); top: calc(73% - 1.5cqw); }
+  80%, 86% { left: calc(12% + 4cqw); top: calc(73% + 1cqw); }
+  100% { left: 66%; top: 84%; }
+}
+.skill-motion-stage[data-motion-version='updated'] .skill-poster-type::after {
+  opacity: 0;
+  animation: skill-design-handle var(--skill-scrub);
+}
+@keyframes skill-design-handle {
+  0%, 19%, 67%, 100% { opacity: 0; }
+  26%, 57% { opacity: 1; }
+}
+
+.skill-motion-stage[data-motion-version='updated'] .skill-editor-body {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.skill-editor-files {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+}
+.skill-editor-files .skill-editor-lines { font-size: clamp(7px, 2.35cqw, 15px); }
+.skill-editor-insertion { animation: skill-insert-highlight var(--skill-scrub); }
+.skill-editor-insertion code {
+  display: block;
+  width: max-content;
+  animation: skill-generate-filter var(--skill-scrub);
+}
+.skill-editor-prompt {
+  display: grid;
+  justify-items: start;
+  gap: .35em;
+  margin: 1.5cqw 2cqw 2cqw;
+  padding: 1.45cqw 1.8cqw;
+  border: 1px solid #47566f;
+  border-radius: 1.25cqw;
+  color: #f2f5fb;
+  background: #2b374b;
+  font-size: clamp(8px, 2.03cqw, 13px);
+  text-align: left;
+}
+.skill-editor-prompt b { color: #b5c9e8; font-size: .88em; }
+.skill-editor-prompt span { animation: skill-enter-request var(--skill-scrub); }
+.skill-motion-stage[data-motion-version='updated'] .skill-editor-preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 1.25cqw;
+  padding: 1.5cqw 2.4cqw;
+  min-width: 0;
+}
+.skill-editor-preview-label { color: #c0cde0; }
+.skill-slot-preview {
+  --slot-height: 5.25cqw;
+  padding: 1.8cqw 2.1cqw;
+  border-radius: 1.4cqw;
+  background: #faf7f0;
+  color: #332d29;
+  font-size: clamp(7px, 1.95cqw, 13px);
+}
+.skill-slot-title, .skill-slot-filter, .skill-slot-list li { display: flex; align-items: center; }
+.skill-slot-title { gap: 1.25cqw; font-size: 1.27em; }
+.skill-slot-title .skill-laptop-preview-art { width: 5.6cqw; height: 5.6cqw; border-radius: .8cqw; }
+.skill-slot-filter {
+  position: relative;
+  justify-content: space-between;
+  margin-block: 1.7cqw .7cqw;
+  color: #5a514c;
+}
+.skill-slot-filter > i {
+  display: grid;
+  align-items: center;
+  width: 4.8cqw;
+  height: 2.75cqw;
+  border-radius: 2cqw;
+  padding: .35cqw;
+  background: #36594b;
+  animation: skill-test-filter var(--skill-scrub);
+}
+.skill-slot-filter > i::after {
+  content: '';
+  width: 2.05cqw;
+  height: 2.05cqw;
+  border-radius: 50%;
+  background: #fff;
+  transform: translateX(2.05cqw);
+  animation: skill-toggle-filter var(--skill-scrub);
+}
+.skill-motion-stage[data-motion-version='updated'] .skill-slot-filter .skill-scene-cursor {
+  left: auto;
+  right: -.7cqw;
+  top: 50%;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  opacity: 0;
+  animation: skill-test-cursor var(--skill-scrub);
+}
+.skill-slot-list { margin: 0; padding: 0; list-style: none; }
+.skill-slot-list li {
+  height: var(--slot-height);
+  justify-content: space-between;
+  border-top: 1px solid #d9d3c8;
+  font-variant-numeric: tabular-nums;
+}
+.skill-slot-list li span { color: #375b49; }
+.skill-slot-list li[data-open='false'] { opacity: 0; animation: skill-hide-closed var(--skill-scrub); }
+.skill-slot-list li[data-open='false'] span { color: #73675f; }
+.skill-slot-list li:last-child {
+  transform: translateY(-100%);
+  animation: skill-close-slot-space var(--skill-scrub);
+}
+
+@keyframes skill-enter-request {
+  0%, 5% { clip-path: inset(0 100% 0 0); }
+  5% { animation-timing-function: steps(14, end); }
+  28%, 100% { clip-path: inset(0); }
+}
+@keyframes skill-insert-highlight {
+  0%, 31%, 79%, 100% { background: transparent; }
+  36%, 65% { background: #354954; }
+}
+@keyframes skill-generate-filter {
+  0%, 34% { clip-path: inset(0 100% 0 0); }
+  34% { animation-timing-function: steps(23, end); }
+  60%, 100% { clip-path: inset(0); }
+}
+@keyframes skill-test-cursor {
+  0%, 59% { opacity: 0; transform: translate(-3cqw, 3cqw); }
+  70%, 75% { opacity: 1; transform: none; }
+  78% { opacity: 1; transform: scale(.83); }
+  84% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: translate(-1cqw, 2cqw); }
+}
+@keyframes skill-test-filter {
+  0%, 77% { background: #837d73; }
+  83%, 100% { background: #36594b; }
+}
+@keyframes skill-toggle-filter {
+  0%, 77% { transform: none; }
+  84%, 100% { transform: translateX(2.05cqw); }
+}
+@keyframes skill-hide-closed {
+  0%, 78% { opacity: 1; }
+  85%, 100% { opacity: 0; }
+}
+@keyframes skill-close-slot-space {
+  0%, 82% { transform: none; }
+  93%, 100% { transform: translateY(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-motion-stage[data-motion-version='updated'] .skill-poster .skill-scene-cursor { display: none; }
+}

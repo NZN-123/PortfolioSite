@@ -1,0 +1,115 @@
+.profile-strength-motion {
+  --strength-playback: paused;
+  position: relative;
+  width: min(57%, 182px);
+  aspect-ratio: 2.2;
+  pointer-events: none;
+}
+
+.profile-strength-motion[data-playing] { --strength-playback: running; }
+.intro-profile-reveal[inert] .profile-strength-motion { --strength-playback: paused; }
+
+.strength-route {
+  position: absolute;
+  inset: 24% 12%;
+  opacity: .58;
+  background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+}
+.strength-route::before, .strength-route::after {
+  position: absolute;
+  width: 50%;
+  height: 1px;
+  background: currentColor;
+  content: '';
+}
+.strength-route::before { left: 0; bottom: 0; }
+.strength-route::after { right: 0; top: 0; }
+.strength-route-start, .strength-route-end,
+.strength-route-cursor::after {
+  position: absolute;
+  width: clamp(5px, 7%, 10px);
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: #dce8ed;
+  transform: translate(-50%, -50%);
+}
+.strength-route-start, .strength-route-cursor::after { left: 12%; top: 76%; }
+.strength-route-end { left: 88%; top: 24%; }
+.strength-route-cursor {
+  position: absolute;
+  inset: 0;
+  transform: translate(38%, -25%);
+}
+.strength-route-cursor::after { background: currentColor; box-shadow: 0 0 0 3px #edf4f690; content: ''; }
+
+.strength-grid {
+  position: absolute;
+  inset: 4% 17%;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  grid-template-rows: 22% 1fr 1fr;
+  gap: clamp(2px, .45vw, 6px);
+}
+.strength-grid span {
+  display: grid;
+  align-items: center;
+  min-height: 0;
+  padding: 0 12%;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: #f4eddf;
+}
+.strength-grid span:nth-child(1) { grid-column: 1 / -1; --tile-x: -12%; --tile-y: -27%; }
+.strength-grid span:nth-child(2) { grid-row: 2 / 4; --tile-x: -22%; --tile-y: 9%; }
+.strength-grid span:nth-child(3) { --tile-x: 24%; --tile-y: -16%; }
+.strength-grid span:nth-child(4) { --tile-x: 17%; --tile-y: 31%; }
+.strength-grid span::after { width: 44%; height: 1px; background: currentColor; opacity: .48; content: ''; }
+
+.strength-stack { position: absolute; inset: 0; }
+.strength-stack span {
+  position: absolute;
+  left: 50%;
+  top: var(--plate-top);
+  width: 36%;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 4%;
+  background: var(--plate-color);
+  transform: translate(-50%, -50%) rotateX(56deg) rotateZ(45deg);
+}
+.strength-stack span:nth-child(1) { --plate-top: 69%; --plate-x: -75%; --plate-y: -43%; --plate-color: #d8c6df; }
+.strength-stack span:nth-child(2) { --plate-top: 53%; --plate-x: -39%; --plate-y: -66%; --plate-color: #e7daec; }
+.strength-stack span:nth-child(3) { --plate-top: 37%; --plate-x: -27%; --plate-y: -55%; --plate-color: #f2e9f4; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .strength-route-cursor { animation: strength-route-travel 5.8s both infinite var(--strength-playback); }
+  .strength-grid span { animation: strength-grid-arrange 6.4s cubic-bezier(.32, .64, .27, 1) both infinite var(--strength-playback); }
+  .strength-stack span { animation: strength-stack-align 6.6s cubic-bezier(.32, .64, .27, 1) both infinite var(--strength-playback); }
+  .strength-grid span:nth-child(2), .strength-stack span:nth-child(2) { animation-delay: .12s; }
+  .strength-grid span:nth-child(3), .strength-stack span:nth-child(3) { animation-delay: .23s; }
+  .strength-grid span:nth-child(4) { animation-delay: .34s; }
+}
+
+@keyframes strength-route-travel {
+  0% { transform: translate(0, 0); opacity: 0; }
+  7%, 15% { transform: translate(0, 0); opacity: 1; }
+  36% { transform: translate(38%, 0); }
+  54% { transform: translate(38%, -52%); }
+  78%, 92% { transform: translate(76%, -52%); opacity: 1; }
+  100% { transform: translate(76%, -52%); opacity: 0; }
+}
+
+@keyframes strength-grid-arrange {
+  0%, 11%, 100% { transform: translate(var(--tile-x), var(--tile-y)); }
+  42%, 77% { transform: translate(0, 0); }
+}
+
+@keyframes strength-stack-align {
+  0%, 12%, 100% { transform: translate(var(--plate-x), var(--plate-y)) rotateX(56deg) rotateZ(45deg); }
+  45%, 79% { transform: translate(-50%, -50%) rotateX(56deg) rotateZ(45deg); }
+}
+
+@media (max-width: 650px) {
+  [data-profile-layout='hybrid'] .profile-strength-motion { width: 85%; }
+}

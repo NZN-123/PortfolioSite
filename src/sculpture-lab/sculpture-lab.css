@@ -1,0 +1,72 @@
+.sculpture-page { background: #efede8; scrollbar-color: #9c9b96 #efede8; }
+.sculpture-lab {
+  --studio: #efede8;
+  --ink: #292b2d;
+  --line: #cfcac2;
+  --accent: #0047ff;
+  background: var(--studio);
+  color: var(--ink);
+  min-height: 100svh;
+  padding: 24px clamp(18px, 4vw, 68px) 28px;
+}
+.sculpture-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  max-width: 1600px;
+  margin: 0 auto 20px;
+}
+.sculpture-header h1 { margin: 0; font-size: clamp(22px, 2.3vw, 32px); letter-spacing: -.035em; font-weight: 650; }
+.sculpture-header a { color: inherit; font-size: 13px; width: fit-content; padding-block: 11px; text-underline-offset: 4px; text-decoration-color: #99948b; }
+.sculpture-header a:last-child { justify-self: end; }
+.sculpture-lab a:focus-visible, .sculpture-lab input:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+.sculpture-stage {
+  position: relative;
+  height: clamp(420px, 68svh, 840px);
+  max-width: 1600px;
+  margin: auto;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 48% 38%, #f9f8f4, #e8e3db 76%);
+}
+.sculpture-garden, .sculpture-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sculpture-garden { object-fit: cover; }
+.sculpture-hands { z-index: 1; }
+.sculpture-contact { position: absolute; z-index: 2; left: 50%; top: 50%; width: 16px; height: 16px; opacity: 0; border-radius: 50%; background: var(--hand-contact); transform: translate(-50%, -50%); }
+.sculpture-ribbon { z-index: 3; opacity: 0; }
+.sculpture-message { position: absolute; z-index: 4; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; padding: 12px 20px; background: #f9f8f4; margin: 0; width: max-content; max-width: 90%; font-size: 14px; }
+.sculpture-message button { min-height: 44px; border: 0; padding: 8px 14px; background: var(--ink); color: #fff; }
+.sculpture-stage[data-status="error"] canvas { visibility: hidden; }
+.sculpture-controls { max-width: 1160px; margin: 14px auto 0; }
+.sculpture-materials, .sculpture-timeline { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.sculpture-phase { margin: 0; font-size: 14px; font-weight: 650; }
+.sculpture-materials fieldset { display: flex; border: 0; margin: 0; padding: 0; gap: 5px; }
+.sculpture-finish { display: inline-flex; gap: 7px; align-items: center; border: 1px solid transparent; background: transparent; min-height: 44px; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+.sculpture-finish[aria-pressed="true"] { border-color: #817c73; background: #f8f6f0; }
+.sculpture-finish:hover:not(:disabled) { background: #e1ddd5; }
+.sculpture-finish span { width: 10px; height: 10px; border: 1px solid #8e8d88; border-radius: 50%; background: #f0e9dc; }
+.sculpture-finish.cobalt span { background: #1449ce; border-color: #1449ce; }
+.sculpture-finish.metal span { background: #9daec3; }
+.sculpture-timeline { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 12px; }
+.sculpture-buttons { display: flex; gap: 5px; }
+.sculpture-buttons button { border: 0; background: transparent; min-height: 44px; padding: 8px 13px; font-size: 13px; white-space: nowrap; }
+.sculpture-buttons button:hover:not(:disabled) { background: #e1ddd5; }
+.sculpture-buttons .sculpture-play { color: #fff; background: var(--ink); min-width: 78px; }
+.sculpture-buttons .sculpture-play:hover:not(:disabled) { background: #45474a; }
+.sculpture-timeline input { flex: 1; width: 0; min-width: 64px; min-height: 35px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.sculpture-timeline output { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; width: 80px; flex-shrink: 0; }
+.sculpture-lab :disabled { cursor: default; opacity: 0.5; }
+.sculpture-help { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: #565650; word-break: keep-all; }
+@media (max-width: 640px) {
+  .sculpture-lab { padding: 14px 14px 24px; }
+  .sculpture-header { gap: 7px; margin-bottom: 14px; }
+  .sculpture-header a { font-size: 12px; }
+  .sculpture-header h1 { font-size: 21px; }
+  .sculpture-stage { height: clamp(370px, 55svh, 580px); }
+  .sculpture-materials { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .sculpture-finish { font-size: 12px; padding: 8px; gap: 5px; }
+  .sculpture-timeline { flex-wrap: wrap; gap: 7px 12px; }
+  .sculpture-buttons { width: 100%; order: 2; justify-content: center; }
+  .sculpture-help { text-align: center; }
+}

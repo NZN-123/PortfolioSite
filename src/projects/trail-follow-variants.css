@@ -1,0 +1,140 @@
+.gallery-heading-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: clamp(12px, 2vw, 28px);
+}
+
+.project-gallery[data-trail-transition='ivory']::before { content: none; }
+.project-gallery[data-trail-transition='fade']::before {
+  background: linear-gradient(180deg, var(--hand-contact) 0 14%, #eef0eb 45%, #dfebf1 100%);
+}
+
+.project-gallery[data-trail-background='paper'] {
+  color: #322c25;
+}
+.project-gallery[data-trail-background='paper']::before {
+  background: linear-gradient(157deg, #f7f3eb 17%, #f0e7d8 71%, #e9ddca);
+}
+.project-gallery[data-trail-background='paper'] .gallery-inner {
+  --projects-rule: #c9bda9;
+  --projects-muted: #635548;
+  --trail-accent: #78513b;
+}
+
+.project-gallery[data-trail-background='cloud']::before {
+  content: none;
+}
+.trail-cloud-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  opacity: var(--gallery-content-opacity, 1);
+  pointer-events: none;
+}
+.trail-cloud-photo {
+  position: absolute;
+  inset: -20px;
+  background: url('/assets/visual-studies/hand-scenes/cloud-pass.webp') 65% center / cover no-repeat;
+}
+.trail-cloud-backdrop::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, #f4f1e9 8%, #f4f1e9ee 38%, #edf0eea6 68%, #e5edf28c);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trail-cloud-photo { filter: var(--trail-cloud-ripple); }
+}
+.project-gallery[data-trail-background='cloud'] .gallery-inner {
+  --projects-rule: #b1bdc2;
+  --projects-muted: #30424f;
+  --trail-accent: #294d62;
+}
+
+.project-gallery[data-trail-background='dusk'] {
+  color: #f0eee6;
+}
+.project-gallery[data-trail-background='dusk']::before {
+  background: radial-gradient(ellipse at 79% 21%, #3d5060, #263644 48%, #1e2b35 88%);
+  opacity: min(1, calc(var(--gallery-content-opacity, 1) * 2));
+}
+.project-gallery[data-trail-background='dusk'] .gallery-inner {
+  --projects-rule: #687984;
+  --projects-muted: #cbd3d5;
+  --trail-accent: #d1e6ed;
+  color-scheme: dark;
+}
+.project-gallery[data-trail-background='dusk'] .project-trail-visual {
+  box-shadow: 0 17px 40px -16px #0b141cbb;
+}
+
+[data-trail-motion='aperture'] .project-trail-preview {
+  transform: translateY(calc(var(--trail-seat) * .42));
+}
+[data-trail-motion='expand'] .project-trail-preview {
+  position: relative;
+  z-index: 1;
+  transform: none;
+}
+:is([data-trail-motion='wipe'], [data-trail-motion='aperture'], [data-trail-motion='expand']) .project-trail-visual > .project-trail-ghost {
+  animation: none;
+}
+:is([data-trail-motion='wipe'], [data-trail-motion='aperture'], [data-trail-motion='expand']) .project-trail-visual > .project-trail-current {
+  z-index: 2;
+}
+[data-trail-motion='wipe'] .project-trail-visual:has(.project-trail-ghost) .project-trail-current {
+  animation: trail-wipe .46s var(--motion-ease) both;
+}
+[data-trail-motion='aperture'] .project-trail-visual:has(.project-trail-ghost) .project-trail-current {
+  animation: trail-aperture .56s var(--motion-ease) both;
+}
+[data-trail-motion='expand'] .project-trail-visual {
+  overflow: visible;
+  isolation: isolate;
+}
+[data-trail-motion='expand'] .project-trail-visual:has(.project-trail-ghost) .project-trail-current {
+  transform-origin: left top;
+  animation: none;
+  pointer-events: none;
+}
+[data-trail-motion='expand'] .project-trail-visual > .project-trail-ghost {
+  animation: trail-retire .52s ease both;
+}
+
+@keyframes trail-wipe {
+  from { clip-path: inset(0 calc(50% + var(--trail-direction) * 50%) 0 calc(50% - var(--trail-direction) * 50%)); }
+  to { clip-path: inset(0); }
+}
+@keyframes trail-aperture {
+  from { clip-path: circle(0 at 14% var(--trail-aperture-y)); }
+  to { clip-path: circle(141% at 14% var(--trail-aperture-y)); }
+}
+@keyframes trail-retire {
+  54% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (max-width: 650px) {
+  .trail-cloud-photo {
+    background-image: url('/assets/visual-studies/hand-scenes/cloud-pass-portrait.webp');
+    background-position: center top;
+    background-size: 100% auto;
+  }
+  .trail-cloud-backdrop::after {
+    background: linear-gradient(180deg, #f2f3eed4 0%, #ecf0f295 29%, #f4f1e9 76%);
+  }
+  .gallery-heading-links { row-gap: 0; }
+  .gallery-heading-links:has(a + a) { flex-direction: column; align-items: end; }
+}
+
+@media (max-width: 650px), (prefers-reduced-motion: reduce) {
+  [data-trail-motion='aperture'] .project-trail-preview { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-trail-motion='wipe'], [data-trail-motion='aperture']) .project-trail-visual:has(.project-trail-ghost) .project-trail-current {
+    animation: none;
+  }
+}

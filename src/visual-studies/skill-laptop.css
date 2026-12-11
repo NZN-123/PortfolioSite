@@ -1,0 +1,475 @@
+.skill-laptop-story, .skill-laptop-scroll-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 82px);
+  align-items: start;
+  --laptop-rule: color-mix(in srgb, var(--profile-divider) 75%, transparent);
+}
+.skill-laptop-story[data-mode='scroll'] {
+  --laptop-chapter-distance: clamp(792px, 132svh, 1452px);
+  --laptop-chapter: 0;
+  --laptop-focus: 0;
+  display: block;
+}
+.skill-laptop-story[data-mode='scroll']::after {
+  content: '';
+  display: block;
+  block-size: calc(var(--laptop-chapter-distance) * var(--laptop-chapter-count));
+}
+.skill-laptop-scroll-panel {
+  position: sticky;
+  top: var(--laptop-sticky-top, 64px);
+  align-items: center;
+}
+.skill-laptop-stage {
+  display: grid;
+  place-items: center;
+  padding: clamp(22px, 4vw, 58px) clamp(12px, 2vw, 30px);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 43% 95%, #dce4e8 0%, transparent 65%),
+    linear-gradient(145deg, #eef0f4, #e3e8ec 83%);
+}
+.skill-laptop-story[data-mode='auto'][data-theme='dark'] .skill-laptop-stage {
+  background:
+    radial-gradient(ellipse at 51% 103%, #3b4656 0%, transparent 66%),
+    linear-gradient(145deg, #1b2029, #090c11 86%);
+}
+.skill-laptop-story[data-mode='scroll'] .skill-laptop-stage {
+  padding: clamp(12px, 2.1vw, 30px) 0;
+  border-radius: 0;
+  background: none;
+}
+.skill-laptop-story[data-mode='auto'] { align-items: center; }
+.skill-laptop-frame {
+  width: min(100%, 109svh);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding-bottom: .5%;
+}
+.skill-laptop-lid {
+  position: relative;
+  display: grid;
+  width: 91.5%;
+  aspect-ratio: 16 / 10.2;
+  padding: .7% .72% .8%;
+  overflow: hidden;
+  border: 1px solid #575c67;
+  border-top-color: #8c919c;
+  border-radius: clamp(6px, 1.15vw, 16px) clamp(6px, 1.15vw, 16px) 4px 4px;
+  background: #111319;
+}
+.skill-laptop-lid::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: .52%;
+  left: 46%;
+  width: 8%;
+  height: 2.2%;
+  border-radius: 0 0 4px 4px;
+  background: #111319;
+  pointer-events: none;
+}
+.skill-laptop-display {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #191e27;
+}
+.skill-laptop-base {
+  position: relative;
+  margin-top: -1px;
+  width: 100%;
+  aspect-ratio: 62;
+  border-radius: 2px 2px 14% 14% / 2px 2px 90% 90%;
+  background: linear-gradient(180deg, #c5cad3, #9ca5b1 43%, #66707a 63%, #89929e 95%);
+  box-shadow: 0 7px 17px -6px #0b121e99;
+  z-index: 1;
+}
+.skill-laptop-base i {
+  display: block;
+  width: 14%;
+  height: 43%;
+  margin-inline: auto;
+  border-radius: 0 0 9px 9px;
+  background: linear-gradient(180deg, #56626f, #a4aeba);
+}
+.skill-laptop-display .skill-motion-stage {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  animation: laptop-screen-in .32s cubic-bezier(.18,.7,.25,1) both;
+}
+.skill-laptop-story[data-mode='scroll'] .skill-motion-stage {
+  animation: none;
+  --skill-seek: calc(-1 * var(--skill-loop) * var(--laptop-progress, 0) * var(--scene-end));
+}
+
+.skill-laptop-story[data-mode='scroll'] .skill-laptop-display {
+  container-type: inline-size;
+  background: #222a37;
+}
+.skill-laptop-deck {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.skill-laptop-layer, .skill-laptop-switcher button {
+  --laptop-offset: clamp(-1, calc(var(--laptop-index) - var(--laptop-focus)), 1);
+  --laptop-emphasis: calc(1 - max(var(--laptop-offset), -1 * var(--laptop-offset)));
+}
+.skill-laptop-layer {
+  --laptop-progress: clamp(0, calc((var(--laptop-chapter) - var(--laptop-index) - .15) / .68), 1);
+  position: absolute;
+  inset: 0;
+  opacity: min(1, calc(2 * var(--laptop-emphasis)));
+}
+.skill-laptop-layer[inert] { pointer-events: none; }
+.skill-laptop-switcher {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+.skill-laptop-switcher button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.skill-laptop-switcher button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* The app windows minimize toward the matching icons in the desktop dock. */
+.skill-laptop-story[data-transition='dock'] .skill-laptop-display {
+  background: linear-gradient(145deg, #8f9eab, #3e4d62 58%, #232b3a);
+}
+.skill-laptop-story[data-theme='dark'][data-transition='dock'] .skill-laptop-display {
+  background: linear-gradient(140deg, #4a5361, #272f3c 60%, #161c27);
+}
+[data-transition='dock'] .skill-laptop-deck { inset: 2% 1.45% 14%; }
+[data-transition='dock'] .skill-laptop-layer {
+  transform-origin: calc(50% + (var(--laptop-index) - 1) * 8%) 112%;
+  transform: scale(calc(.24 + .76 * var(--laptop-emphasis)));
+  overflow: hidden;
+  border-radius: clamp(3px, 1cqw, 8px);
+  box-shadow: 0 6px 20px #151b2e55;
+}
+[data-transition='dock'] .skill-laptop-switcher {
+  bottom: 1.65%;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: clamp(3px, 1cqw, 8px);
+  padding: 2px clamp(3px, .75cqw, 6px) 4px;
+  border: 1px solid #ffffff46;
+  border-radius: clamp(5px, 1.6cqw, 13px);
+  background: #2d3541ce;
+  color: #fff;
+  box-shadow: 0 3px 10px #14182149;
+}
+[data-transition='dock'] .skill-laptop-switcher button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(21px, 6.8cqw, 44px);
+  height: clamp(20px, 6.3cqw, 44px);
+  padding: clamp(3px, 1cqw, 7px);
+  border-radius: clamp(3px, .95cqw, 7px);
+}
+[data-transition='dock'] .skill-laptop-switcher img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px;
+  border-radius: 19%;
+  background: #f8f8fb;
+  transform: translateY(calc(-10% * var(--laptop-emphasis))) scale(calc(.9 + .1 * var(--laptop-emphasis)));
+}
+[data-transition='dock'] .skill-laptop-switcher button::after {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: var(--laptop-emphasis);
+  transform: translateX(-50%);
+  content: '';
+}
+[data-transition='dock'] .skill-laptop-switcher button:hover { background: #ffffff23; }
+
+/* The tab strip stays in place while the workspace slides underneath it. */
+[data-transition='tabs'] .skill-laptop-display {
+  --laptop-tab-height: clamp(26px, 6cqw, 42px);
+  background: #e8ebf0;
+}
+[data-transition='tabs'] .skill-laptop-deck {
+  inset-block-start: calc(var(--laptop-tab-height) + clamp(5px, 1.6cqw, 12px));
+}
+[data-transition='tabs'] .skill-laptop-layer { transform: translateX(calc(13% * var(--laptop-offset))); }
+[data-transition='tabs'] .skill-laptop-switcher {
+  inset: 0 0 auto;
+  justify-content: center;
+  gap: 0;
+  padding-top: clamp(5px, 1.6cqw, 12px);
+  border-bottom: 1px solid #3340582e;
+  background: #f1f2f5;
+  color: #2b3447;
+}
+[data-transition='tabs'] .skill-laptop-switcher button {
+  position: relative;
+  width: clamp(49px, 19cqw, 134px);
+  height: var(--laptop-tab-height);
+  font-size: clamp(9px, 2.2cqw, 14px);
+  font-weight: 650;
+  opacity: calc(.66 + .34 * var(--laptop-emphasis));
+  background: rgb(128 145 178 / calc(.16 * var(--laptop-emphasis)));
+}
+[data-transition='tabs'] .skill-laptop-switcher button:hover { background: #8091b829; }
+[data-transition='tabs'] .skill-laptop-switcher button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: currentColor;
+  opacity: var(--laptop-emphasis);
+}
+[data-theme='dark'][data-transition='tabs'] .skill-laptop-display { background: #232b38; }
+[data-theme='dark'][data-transition='tabs'] .skill-laptop-switcher { background: #303a4b; color: #edf1f9; }
+
+/* Keep both windows in view as one recedes and the other takes focus. */
+.skill-laptop-story[data-transition='windows'] .skill-laptop-display {
+  background: #a69a8b url('/assets/visual-studies/skill-wallpaper-light.jpg?v=2') center / cover no-repeat;
+}
+.skill-laptop-story[data-theme='dark'][data-transition='windows'] .skill-laptop-display {
+  background-color: #151626;
+  background-image: url('/assets/visual-studies/skill-wallpaper-dark.jpg?v=2');
+}
+[data-transition='windows'] .skill-laptop-deck {
+  inset: 7% 5%;
+  overflow: visible;
+}
+[data-transition='windows'] .skill-laptop-layer {
+  transform: translate(calc(29% * var(--laptop-offset)), calc(-8% * var(--laptop-offset)))
+    scale(calc(.47 + .53 * var(--laptop-emphasis)));
+  overflow: hidden;
+  border-radius: clamp(4px, 1.25cqw, 10px);
+  box-shadow: 0 9px 25px #1218275c;
+}
+[data-transition='windows'] .skill-workbar::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 14px;
+  flex: none;
+  border-radius: 50%;
+  background: #e3908b;
+  box-shadow: 7px 0 #d7ad5c, 14px 0 #83bd92;
+}
+[data-transition='windows'] .skill-workbar > :first-child { margin-inline-end: auto; }
+/* Stop before the part of each loop that resets the scene. */
+.skill-laptop-story[data-mode='scroll'] [data-scene='design'] { --scene-end: .64; }
+.skill-laptop-story[data-mode='scroll'] [data-scene='code'] { --scene-end: .92; }
+.skill-laptop-story[data-mode='scroll'] [data-scene='review'] { --scene-end: .84; }
+.skill-laptop-display .skill-motion-drawing { inset: 1.1% 0 0; }
+[data-transition='windows'] .skill-laptop-display .skill-motion-drawing { inset: 0; }
+.skill-laptop-display .skill-workspace {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: clamp(9px, 2.65cqw, 16px);
+}
+.skill-laptop-display .skill-workbar { min-height: 6.7cqw; }
+.skill-laptop-display .skill-layers { padding-block: 2.2cqw; gap: .8cqw; }
+.skill-laptop-display .skill-poster { width: min(54%, 31cqw); height: 86%; }
+.skill-laptop-display .skill-poster-type { font-size: 4.3cqw; }
+.skill-laptop-display .skill-editor-body { grid-template-columns: minmax(0, 1fr) 36%; }
+.skill-laptop-display .skill-editor-preview { gap: 1.5cqw; padding-inline: 4.5cqw; text-align: left; }
+.skill-laptop-preview-art {
+  height: 10.5cqw;
+  background: repeating-linear-gradient(128deg, #9f533f 0 3px, #de9068 3px 8px, #ecb88a 8px 12px);
+  border-radius: 1cqw;
+}
+.skill-laptop-display .skill-result-grid { padding: 1.1cqw; min-height: 0; }
+.skill-laptop-display .skill-result-grid i { aspect-ratio: 3.3; }
+.skill-laptop-display .skill-review-body { padding: 2.5cqw 4cqw; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); }
+.skill-laptop-display .skill-review-art {
+  background:
+    linear-gradient(0deg, #272322b0, transparent 52%),
+    radial-gradient(ellipse at 55% 10%, #ffe6c2 0%, transparent 75%),
+    repeating-linear-gradient(128deg, #9f533f 0 3px, #de9068 3px 8px, #ecb88a 8px 12px);
+}
+.skill-laptop-display .skill-review-screen b { color: #fffaf4; text-shadow: 0 1px 4px #241817; }
+.skill-laptop-display .skill-motion-tools {
+  gap: clamp(5px, 2cqw, 10px) clamp(10px, 3.25cqw, 22px);
+  padding: clamp(10px, 4cqw, 18px);
+  font-size: clamp(.75rem, 4cqw, 1.55rem);
+  line-height: 1.35;
+}
+@keyframes laptop-screen-in {
+  from { opacity: .3; transform: translateY(1.3%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.skill-laptop-scroll-copy {
+  --laptop-copy-focus: var(--laptop-focus);
+  position: relative;
+  align-self: stretch;
+  min-block-size: clamp(300px, 44svh, 410px);
+  border-left: 1px solid var(--laptop-rule);
+}
+.skill-laptop-scroll-copy::after {
+  --laptop-rail-fade: calc(var(--profile-section-gap, 48px) - 12px);
+  content: '';
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: -1px;
+  inline-size: 1px;
+  /* Keep the end of the rail at the section gap as the sticky panel moves. */
+  block-size: calc(var(--laptop-chapter-distance) * (var(--laptop-chapter-count) - var(--laptop-chapter)) + var(--laptop-rail-fade));
+  background: linear-gradient(to bottom, var(--laptop-rule) 0 calc(100% - var(--laptop-rail-fade)), transparent);
+  pointer-events: none;
+}
+.skill-laptop-copy-viewport {
+  position: absolute;
+  inset: 0 0 0 -2px;
+  overflow: clip;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 14%,
+    #000 73%,
+    rgb(0 0 0 / .45) 85%,
+    transparent 96%
+  );
+}
+.skill-laptop-track {
+  position: absolute;
+  inset: 17% 0 auto;
+  block-size: 65%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  transform: translateY(calc(-100% * var(--laptop-copy-focus)));
+}
+.skill-laptop-track > li {
+  --laptop-copy-offset: calc(var(--laptop-index) - var(--laptop-copy-focus));
+  --laptop-copy-emphasis: calc(1 - clamp(0, max(var(--laptop-copy-offset), -1 * var(--laptop-copy-offset)), 1));
+  position: absolute;
+  inset: calc(100% * var(--laptop-index)) 0 auto;
+  padding-inline-start: clamp(19px, 2.8vw, 42px);
+  opacity: clamp(0, min(1 + var(--laptop-copy-offset), 2 - var(--laptop-copy-offset)), 1);
+}
+.skill-laptop-track > li::before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px 0;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: var(--laptop-copy-emphasis);
+}
+.skill-laptop-track .skill-laptop-copy h4 {
+  margin-top: 4px;
+  color: color-mix(in srgb, currentColor calc(72% + 28% * var(--laptop-copy-emphasis)), transparent);
+  font-size: clamp(1.24rem, 2.25vw, 2.07rem);
+}
+.skill-laptop-track .skill-laptop-copy p {
+  margin-top: 6px;
+  max-width: 33ch;
+  font-size: clamp(.875rem, 1.1vw, 1rem);
+  line-height: 1.54;
+}
+.skill-laptop-copy { word-break: keep-all; }
+.skill-laptop-label {
+  color: var(--profile-secondary);
+  font-weight: 630;
+  font-size: clamp(.82rem, 1.15vw, .99rem);
+}
+.skill-laptop-copy h4 {
+  margin: 8px 0 0;
+  font-size: clamp(1.55rem, 3.05vw, 2.9rem);
+  font-weight: 665;
+  line-height: 1.19;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.skill-laptop-copy p {
+  max-width: 28ch;
+  margin: 13px 0 0;
+  color: var(--profile-secondary);
+  font-size: clamp(.94rem, 1.2vw, 1.03rem);
+  line-height: 1.65;
+}
+.skill-laptop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  margin-top: clamp(18px, 3.5vw, 42px);
+}
+.skill-laptop-step-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+.skill-laptop-actions button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  padding: 4px 9px;
+  background: transparent;
+  font-size: .86rem;
+  color: var(--profile-secondary);
+}
+.skill-laptop-step-buttons button { border-bottom: 1px solid var(--laptop-rule); }
+.skill-laptop-step-buttons button[aria-pressed='true'] {
+  border-bottom: 2px solid currentColor;
+  font-weight: 650;
+  color: inherit;
+}
+.skill-laptop-actions .skill-laptop-play {
+  border: 1px solid var(--laptop-rule);
+  border-radius: 7px;
+}
+.skill-laptop-actions button:hover { color: inherit; }
+
+@media (max-width: 760px) {
+  .skill-laptop-story, .skill-laptop-scroll-panel { display: block; }
+  .skill-laptop-story[data-mode='scroll'] { --laptop-chapter-distance: clamp(704px, 116svh, 1144px); }
+  .skill-laptop-story[data-mode='scroll'] .skill-laptop-stage {
+    padding: 10px 0;
+  }
+  .skill-laptop-stage { padding: 16px 12px 20px; }
+  .skill-laptop-scroll-copy { min-block-size: 0; block-size: clamp(225px, 31svh, 285px); margin: 2px 0 0; }
+  .skill-laptop-track > li { padding-inline-start: 14px; }
+  .skill-laptop-track .skill-laptop-copy h4 { font-size: clamp(1.07rem, 4.7vw, 1.38rem); }
+  .skill-laptop-track .skill-laptop-copy p { max-width: 44ch; margin-top: 4px; }
+  .skill-laptop-auto-copy { padding: 24px 2px 6px; }
+}
+@media (max-width: 760px) and (max-height: 550px) {
+  .skill-laptop-story[data-mode='scroll'] .skill-laptop-frame { width: min(100%, 67svh); }
+  .skill-laptop-scroll-copy { block-size: 185px; }
+}
+@media (max-width: 360px), (max-width: 760px) and (max-height: 550px) {
+  .skill-laptop-story[data-copy-version='updated'] .skill-laptop-track { inset-block-start: 14%; }
+  .skill-laptop-story[data-copy-version='updated'] .skill-laptop-track .skill-laptop-copy p {
+    max-width: none;
+    line-height: 1.4;
+    word-break: normal;
+  }
+}
+@media (max-width: 360px) and (max-height: 550px) {
+  .skill-laptop-story[data-copy-version='updated'] .skill-laptop-scroll-copy { block-size: 225px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-laptop-display .skill-motion-stage { animation: none; }
+  .skill-laptop-deck .skill-laptop-layer, .skill-laptop-switcher button img { transform: none; }
+  .skill-laptop-scroll-copy { --laptop-copy-focus: var(--laptop-active); }
+  .skill-laptop-actions .skill-laptop-play { display: none; }
+}

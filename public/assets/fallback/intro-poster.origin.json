@@ -1,0 +1,15 @@
+{
+  "origin": "Screenshot of the actual implemented local intro at progress 0.62, viewport 1440x1024, captured without browser chrome or scrollbar.",
+  "source": ".impeccable/review/intro-poster-source.png",
+  "date": "2026-11-04",
+  "contains": "Approved CC0-derived hands rendered by Three.js over approved generated garden background.",
+  "captureViewport": {
+    "width": 1440,
+    "height": 1024
+  },
+  "artifactDimensions": {
+    "width": 1429,
+    "height": 1025
+  },
+  "captureNote": "Captured stage element rather than the full viewport. Native scrollbar excluded; element screenshot pixel rounding produced a 1025 px high source. Current WebP is 1429x1025."
+}

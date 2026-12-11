@@ -1,0 +1,20 @@
+.fold-studio {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 27% 13%, #f2dfc5, transparent 56%),
+    linear-gradient(152deg, #e1c4a7 12%, #cda885 56%, #b38666);
+}
+.fold-studio::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 20%;
+  top: 68%;
+  height: 6%;
+  border-radius: 50%;
+  background: #72553e;
+  opacity: 0.38;
+  filter: blur(clamp(10px, 2vw, 32px));
+  transform: rotate(-7deg);
+}

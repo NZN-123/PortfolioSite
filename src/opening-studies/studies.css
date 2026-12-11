@@ -1,0 +1,173 @@
+.opening-studies {
+  height: 260svh;
+  background: #6d7969;
+}
+.study-screen {
+  --art: 1;
+  --hint: 1;
+  --hands: 0;
+  --poster: 0;
+  --studio: 1;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 250px;
+  width: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+.study-garden,
+.study-fallback,
+.study-poster,
+.study-art,
+.study-hands,
+.fold-studio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.study-fallback,
+.study-art {
+  opacity: var(--art);
+}
+.study-screen[data-art='ready'] .study-fallback,
+.study-screen:not([data-art='ready']) .study-art {
+  visibility: hidden;
+}
+.study-poster {
+  opacity: var(--poster);
+}
+.study-screen[data-rig='ready'] .study-poster {
+  visibility: hidden;
+}
+.study-hands {
+  opacity: var(--hands);
+}
+.fold-studio {
+  visibility: hidden;
+  opacity: var(--studio);
+}
+[data-idea='fold'] .fold-studio {
+  visibility: visible;
+}
+[data-idea='drop'] {
+  background: #17282d;
+}
+.idea-picker,
+.study-controls {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.idea-picker {
+  top: max(20px, env(safe-area-inset-top));
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 32px;
+  background: #252b24eb;
+  box-shadow: 0 3px 10px #24261d1a;
+}
+.idea-picker a {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding-inline: 17px;
+  border-radius: 24px;
+  text-decoration: none;
+  color: #eeeae1;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.idea-picker a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.idea-picker a[aria-current] {
+  background: #f0eee3;
+  color: #232921;
+}
+.study-controls {
+  bottom: max(27px, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.study-invitation {
+  pointer-events: none;
+  opacity: var(--hint);
+  color: #1c2a23;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px #eee8d6;
+}
+[data-idea='print'] .study-invitation {
+  color: #fcf8e9;
+  text-shadow: 0 1px 4px #18271b;
+}
+.study-controls button {
+  border: 1px solid #edeae33d;
+  border-radius: 24px;
+  background: #20271fe8;
+  color: #fcfaf1;
+  min-height: 44px;
+  padding: 8px 20px;
+  font-size: 13px;
+}
+.study-controls button span {
+  display: inline-block;
+  margin-left: 6px;
+}
+.study-controls button:hover {
+  background: #121a13;
+}
+.study-screen[data-idea='drop'] .idea-picker {
+  border: 1px solid #718d8d;
+  border-radius: 5px;
+  background: #16262be8;
+  box-shadow: none;
+}
+.study-screen[data-idea='drop'] .idea-picker a {
+  border-radius: 3px;
+  color: #e0eeee;
+}
+.study-screen[data-idea='drop'] .idea-picker a[aria-current] {
+  background: #3a555b;
+  color: #fff;
+}
+.study-screen[data-idea='drop'] .study-invitation {
+  color: #d3e4e3;
+  text-shadow: 0 1px 5px #0e2029;
+}
+.study-screen[data-idea='drop'] .study-controls button {
+  border-color: #789498;
+  border-radius: 4px;
+  background: #16282e;
+}
+.study-screen[data-idea='drop'] .study-controls button:hover {
+  background: #293f46;
+}
+.opening-studies :focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #233126;
+}
+@media (max-width: 520px) {
+  .idea-picker {
+    top: max(14px, env(safe-area-inset-top));
+  }
+  .idea-picker a {
+    padding-inline: 12px;
+    min-height: 42px;
+  }
+  .study-controls {
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+}

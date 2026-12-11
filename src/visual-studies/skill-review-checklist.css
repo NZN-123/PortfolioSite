@@ -1,0 +1,212 @@
+.skill-checklist-stage {
+  --review-phase: clamp(0, calc(var(--laptop-chapter) - var(--laptop-index)), 1);
+  --review-paper: #f9faf7;
+  --review-base: #e7ebe3;
+  --review-line: #d3dad1;
+  --review-hover: #e9f0e8;
+  --review-muted: #466451;
+  --review-mark: #30634d;
+  --review-mark-ink: #fff;
+  --review-row: clamp(24px, 7.8cqw, 48px);
+}
+[data-theme='dark'] .skill-checklist-stage {
+  --review-paper: #242f2b;
+  --review-base: #171f1d;
+  --review-line: #40504a;
+  --review-hover: #30433b;
+  --review-muted: #b8d2c3;
+  --review-mark: #a0c9b2;
+  --review-mark-ink: #1c3b2c;
+}
+.skill-checklist-body {
+  display: grid;
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(7px, 3.5cqw, 28px);
+  min-height: 0;
+  padding: clamp(5px, 2.4cqw, 22px) clamp(8px, 4cqw, 30px);
+  background: var(--review-base);
+}
+.skill-checklist-preview {
+  position: relative;
+  align-self: stretch;
+  overflow: hidden;
+  border-radius: clamp(4px, 1.7cqw, 13px);
+}
+.skill-checklist-preview .skill-review-art { inset: 0; }
+.skill-checklist-preview strong {
+  position: absolute;
+  inset: 54% 8% auto;
+  color: #fffaf4;
+  font-size: clamp(12px, 4cqw, 26px);
+  letter-spacing: -.03em;
+  text-shadow: 0 1px 4px #281c18;
+  transition: transform .24s cubic-bezier(.18,.8,.32,1);
+}
+.skill-checklist-preview[data-title-adjusted='true'] strong { transform: translateY(-75%); }
+.skill-checklist-preview-cards {
+  position: absolute;
+  inset: auto 8% 10%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1cqw;
+}
+.skill-checklist-preview-cards i {
+  block-size: clamp(7px, 3cqw, 22px);
+  border-radius: 2px;
+  background: #fff4e3bf;
+  transition: transform .24s cubic-bezier(.18,.8,.32,1);
+}
+.skill-checklist-preview[data-spacing-adjusted='true'] i { transform: scaleX(.71); }
+.skill-checklist-sheet {
+  --review-tick: clamp(11px, 3.4cqw, 22px);
+  background: var(--review-paper);
+  border: 1px solid var(--review-line);
+  border-radius: clamp(5px, 1.8cqw, 14px);
+}
+.skill-checklist-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: clamp(22px, 7.4cqw, 50px);
+  padding-inline: clamp(5px, 2.5cqw, 17px);
+}
+.skill-checklist-heading output {
+  color: var(--review-muted);
+  font-size: .85em;
+  font-variant-numeric: tabular-nums;
+}
+.skill-checklist-heading output[data-complete='true'] { font-weight: 700; }
+.skill-checklist-items { position: relative; margin: 0; padding: 0; list-style: none; }
+.skill-checklist-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 2cqw, 12px);
+  min-height: var(--review-row);
+  padding-inline: clamp(5px, 2.5cqw, 17px);
+  border-top: 1px solid var(--review-line);
+  font-size: clamp(10px, 2.65cqw, 15px);
+  cursor: pointer;
+}
+.skill-checklist-item:hover, .skill-checklist-item:has(input:checked) { background: var(--review-hover); }
+.skill-checklist-item input { position: absolute; opacity: 0; }
+.skill-checklist-item:has(input:focus-visible) {
+  outline: 2px solid var(--review-mark);
+  outline-offset: -2px;
+}
+.skill-checklist-tick {
+  display: grid;
+  place-items: center;
+  inline-size: var(--review-tick);
+  block-size: var(--review-tick);
+  flex: none;
+  border: 1px solid var(--review-muted);
+  border-radius: clamp(2px, .65cqw, 5px);
+}
+.skill-checklist-item input:checked + .skill-checklist-tick {
+  border-color: var(--review-mark);
+  background: var(--review-mark);
+  color: var(--review-mark-ink);
+}
+.skill-checklist-item input:checked + .skill-checklist-tick::after {
+  content: '';
+  width: 50%;
+  height: 29%;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  transform: translateY(-12%) rotate(-45deg);
+}
+.skill-checklist-demo {
+  position: absolute;
+  inset: calc(var(--review-row) * .5) auto auto clamp(9px, 4cqw, 26px);
+  pointer-events: none;
+  animation: skill-checklist-move 1s linear both paused;
+  animation-delay: calc(-1s * var(--review-phase));
+}
+.skill-checklist-demo .skill-scene-cursor {
+  inset: 0 auto auto 0;
+  width: clamp(10px, 3.1cqw, 20px);
+  height: clamp(10px, 3.1cqw, 20px);
+}
+.skill-checklist-stage[data-interacted='true'] .skill-checklist-demo { display: none; }
+@keyframes skill-checklist-move {
+  0%, 18% { opacity: 0; transform: translate(4cqw, 2cqw); }
+  25%, 31%, 37% { opacity: 1; transform: translate(0, 0); }
+  34% { transform: scale(.72); }
+  49%, 51%, 57% { transform: translateY(var(--review-row)); }
+  54% { transform: translateY(var(--review-row)) scale(.72); }
+  69%, 71%, 77% { transform: translateY(calc(2 * var(--review-row))); }
+  74% { transform: translateY(calc(2 * var(--review-row))) scale(.72); }
+  82% { opacity: 1; }
+  94%, 100% { opacity: 0; transform: translate(4cqw, calc(2 * var(--review-row))); }
+}
+.skill-checklist-stage > .skill-motion-tools { z-index: 2; }
+.skill-checklist-tools {
+  position: relative;
+  z-index: 3;
+  border: 0;
+  background: transparent;
+  color: var(--review-muted);
+  font: inherit;
+  cursor: pointer;
+  padding: .35em 0 .35em .5em;
+}
+.skill-checklist-tools:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.skill-checklist-stage[data-revealed='true'] .skill-checklist-tools { color: #fff; }
+.skill-checklist-stage[data-motion-version='updated'] {
+  --review-row: clamp(19px, 7.8cqw, 48px);
+  --review-header: clamp(19px, 7.4cqw, 50px);
+}
+.skill-checklist-stage[data-motion-version='updated'] .skill-checklist-body {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2.5cqw;
+  padding: 1.6cqw 3.3cqw;
+}
+.skill-checklist-stage[data-motion-version='updated'] .skill-checklist-heading {
+  min-height: var(--review-header);
+  font-size: clamp(8px, 2.45cqw, 15px);
+}
+.skill-checklist-stage[data-motion-version='updated'] .skill-checklist-item {
+  font-size: clamp(8px, 2.45cqw, 15px);
+  gap: 1.45cqw;
+}
+.skill-review-decisions {
+  overflow: hidden;
+  border: 1px solid var(--review-line);
+  border-radius: clamp(5px, 1.8cqw, 14px);
+  background: var(--review-paper);
+}
+.skill-review-decisions-title {
+  display: flex;
+  align-items: center;
+  gap: 1.45cqw;
+  min-height: var(--review-header);
+  padding-inline: clamp(5px, 2.5cqw, 17px);
+}
+.skill-review-decisions-title .skill-laptop-preview-art { inline-size: 4.1cqw; block-size: 4.1cqw; flex: none; }
+.skill-review-decision-list { list-style: none; padding: 0; margin: 0; }
+.skill-review-decision-list li {
+  display: flex;
+  align-items: center;
+  min-height: var(--review-row);
+  padding-inline: clamp(5px, 2.5cqw, 17px);
+  border-top: 1px solid var(--review-line);
+  color: var(--review-muted);
+  font-size: clamp(8px, 2.25cqw, 14px);
+  word-break: keep-all;
+}
+.skill-review-decision-list li[data-recorded='false'] { color: transparent; }
+.skill-checklist-stage[data-interacted='false'] .skill-review-decision-list span {
+  animation: skill-record-decision .085s ease-out both paused;
+  animation-delay: calc((var(--note-at) - var(--review-phase)) * 1s);
+}
+@keyframes skill-record-decision {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-checklist-demo { display: none; }
+  .skill-checklist-preview :is(strong, i) { transition: none; }
+}
