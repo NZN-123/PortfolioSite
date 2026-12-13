@@ -1,0 +1,90 @@
+.experience-compare { max-width: 100%; }
+.experience-compare .study-choice { flex-wrap: wrap; }
+.experience-compare .study-choice input:checked + span { border-color: transparent; }
+@media (max-width: 520px) {
+  .experience-compare .study-choice span { min-width: 0; padding-inline: clamp(5px, 2.4vw, 12px); }
+}
+.experience-motion-tile[data-paper='studio'] {
+  --ink: #365969;
+  --light: #89b3be;
+  --accent: #f09260;
+  --sheet: #fffdf6;
+  --paper-start: #edf5f6;
+  --paper-end: #bdd7dd;
+  background: radial-gradient(ellipse at 66% 0%, #ffffff80, transparent 58%),
+    linear-gradient(140deg, var(--paper-start),var(--paper-end));
+}
+.experience-motion-tile[data-paper='studio'][data-subject='awards'] {
+  --ink: #915b36; --light: #eaae68; --accent: #e9b366;
+  --paper-start: #fff8ea; --paper-end: #edd3b2;
+}
+.experience-motion-tile[data-paper='studio'][data-subject='certificates'] {
+  --ink: #356159; --light: #80ac98; --accent: #c36951;
+  --paper-start: #f3f6ef; --paper-end: #c4d9cb;
+}
+.experience-motion-tile[data-paper='studio'][data-subject='education'] {
+  --ink: #4a5076; --light: #9498b7; --accent: #d06e55;
+  --paper-start: #f6f5fb; --paper-end: #d5d7e8;
+}
+[data-paper='studio'] .print-art {
+  filter: drop-shadow(0 2px 2px #233b4820) drop-shadow(2px 9px 9px #19353f26);
+}
+.experience-motion-map .experience-motion-tile[data-paper='line'] {
+  --ink: #285985;
+  --sheet: #f2f8ff;
+  --accent: #b2d6fd;
+  background-color: var(--sheet);
+  background-image: linear-gradient(#5484b218 1px,transparent 1px),linear-gradient(90deg,#5484b218 1px,transparent 1px);
+  background-size: 16px 16px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #4676a530;
+}
+.experience-motion-map .experience-motion-tile[data-paper='line'][aria-selected='true'] {
+  --ink: #e5f3ff; --sheet: #24568c; --accent: #669ed0;
+  background-image: linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);
+}
+.experience-motion-map .experience-motion-tile[data-paper='line'] .print-art { filter: none; }
+[data-style='motion-loop'] .experience-motion-map .experience-motion-tile[data-paper='line'] span { color: var(--ink); }
+[data-style='motion-loop'] .experience-motion-map .experience-motion-tile[data-paper='line'][aria-selected='true'] span { top: 72%; }
+.experience-motion-map { counter-reset: sheet; }
+.experience-motion-map .experience-motion-tile[data-paper='line'] { counter-increment: sheet; }
+.experience-motion-map .experience-motion-tile[data-paper='line'][aria-selected='true']::after {
+  content: 'FIG.  ' counter(sheet,decimal-leading-zero);
+  position: absolute;
+  left: 8%; top: 16%; color: #d7eaff;
+  font: 500 11px/1.2 monospace; letter-spacing: .08em;
+}
+.experience-motion-map .experience-motion-tile[data-paper='press'] {
+  --ink: #222b35; --sheet: #fff8de; --accent: #ff7952;
+  --stock: #ffae86;
+  border-radius: 0;
+  background: var(--stock);
+}
+.experience-motion-tile[data-paper='press'][data-subject='awards'] { --stock: #ffda60; --accent: #d84b28; }
+.experience-motion-tile[data-paper='press'][data-subject='certificates'] { --stock: #98d2bd; --accent: #de563c; }
+.experience-motion-tile[data-paper='press'][data-subject='education'] { --stock: #a7b2ed; --accent: #ef5738; }
+[data-paper='press']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#29252d2e .6px,transparent .9px) 0 0 / 3px 3px;
+}
+[data-paper='press'] .print-art {
+  filter: drop-shadow(3px 3px 0 #252a3740);
+  right: 4%;
+}
+[data-paper='press'][aria-selected='true'] .print-art {
+  height: 117%;
+  width: 68%;
+  top: -2%;
+  right: -9%;
+  transform: rotate(-5deg);
+}
+[data-style='motion-loop'] .experience-motion-tile[data-paper='press'] span {
+  font-weight: 800;
+  color: #202a36;
+}
+[data-style='motion-loop'] .experience-motion-tile[data-paper='press'][aria-selected='true'] span {
+  transform: translateY(-50%) scale(1.38);
+  top: 22%;
+}

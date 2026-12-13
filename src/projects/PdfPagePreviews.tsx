@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, RefObject } from 'react';
-import type { PDFPageProxy, RenderTask } from 'pdfjs-dist';
+import type { ReaderPage } from './PdfPages';
 
 export function PdfPagePreviews({ pages, scrollArea, open }: {
-  pages: PDFPageProxy[];
+  pages: ReaderPage[];
   scrollArea: RefObject<HTMLDivElement | null>;
   open: boolean;
 }) {
@@ -13,7 +13,7 @@ export function PdfPagePreviews({ pages, scrollArea, open }: {
   const drag = useRef<{ id: number; start: number; moved: boolean } | null>(null);
   const ignoreClick = useRef(false);
   const [active, setActive] = useState(0);
-  const sizes = pages.map(page => page.getViewport({ scale: 1 }));
+  const sizes = pages;
   const stripRatio = sizes.reduce((height, size) => height + size.height / size.width, 0);
 
   useEffect(() => {
@@ -64,44 +64,6 @@ export function PdfPagePreviews({ pages, scrollArea, open }: {
     if (target.top < bounds.top) strip.scrollTop += target.top - bounds.top;
     if (target.bottom > bounds.bottom) strip.scrollTop += target.bottom - bounds.bottom;
   }, [active, open]);
-
-  useEffect(() => {
-    const strip = rail.current;
-    if (!strip) return;
-    const canvases = strip.querySelectorAll('canvas');
-    let stopped = false;
-    let render: RenderTask | undefined;
-
-    async function draw() {
-      for (const [index, page] of pages.entries()) {
-        if (stopped) return;
-        const canvas = canvases[index];
-        const original = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: 208 / Math.max(original.width, original.height) });
-        canvas.width = Math.ceil(viewport.width);
-        canvas.height = Math.ceil(viewport.height);
-        try {
-          render = page.render({ canvas, viewport });
-          await render.promise;
-          if (!stopped) canvas.dataset.ready = 'true';
-        } catch {
-          // The numbered button still navigates if a thumbnail cannot be drawn.
-        }
-      }
-    }
-
-    const visibility = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || stopped) return;
-      visibility.disconnect();
-      void draw();
-    });
-    visibility.observe(strip);
-    return () => {
-      stopped = true;
-      visibility.disconnect();
-      render?.cancel();
-    };
-  }, [pages]);
 
   function goToPage(index: number, portion = 0) {
     const content = scrollArea.current;
@@ -160,7 +122,8 @@ export function PdfPagePreviews({ pages, scrollArea, open }: {
         if (event.detail > 0 && ignoreClick.current) return;
         goToPage(index);
       }}>
-      <canvas aria-hidden="true" />
+      <img src={size.base + '-216.webp'} alt="" draggable={false} loading="lazy"
+        onLoad={event => { event.currentTarget.dataset.ready = 'true'; }} />
       <span aria-hidden="true">{index + 1}</span>
     </button>)}
   </nav>;

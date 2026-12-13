@@ -2,16 +2,20 @@ import { useEffect, useRef } from 'react';
 import type { ExperienceSubject } from './experienceModels';
 import { createMotionArt } from './experience-motion-art';
 import './experience-motion-studies.css';
+import { PrintArt, type TileArt } from './PrintArt';
+import { PaperArt } from './PaperArt';
+import './print-art.css';
 
 type MotionTileProps = {
   subject: ExperienceSubject;
   title: string;
+  paper: TileArt;
   selected: boolean;
   loop: boolean;
   select: () => void;
 };
 
-export function ExperienceMotionTile({ subject, title, selected, select, loop }: MotionTileProps) {
+export function ExperienceMotionTile({ subject, title, selected, select, loop, paper }: MotionTileProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const play = useRef(() => {});
   const setLoopActive = useRef<(active: boolean) => void>(() => {});
@@ -19,6 +23,7 @@ export function ExperienceMotionTile({ subject, title, selected, select, loop }:
   const cancelHover = () => window.clearTimeout(hoverTimer.current);
 
   useEffect(() => {
+    if (paper) return;
     const canvas = canvasRef.current!;
     const context = canvas.getContext('2d');
     if (!context) return;
@@ -103,11 +108,11 @@ export function ExperienceMotionTile({ subject, title, selected, select, loop }:
       document.removeEventListener('visibilitychange', sync);
       reduced.removeEventListener('change', sync);
     };
-  }, [subject, loop]);
+  }, [subject, loop, paper]);
 
   useEffect(() => {
-    if (loop) setLoopActive.current(selected);
-  }, [loop, selected, subject]);
+    if (loop && !paper) setLoopActive.current(selected);
+  }, [loop, selected, subject, paper]);
 
   function activate() {
     cancelHover();
@@ -115,7 +120,7 @@ export function ExperienceMotionTile({ subject, title, selected, select, loop }:
     if (!loop) play.current();
   }
 
-  return <button className="experience-motion-tile" data-subject={subject} type="button"
+  return <button className="experience-motion-tile" data-paper={paper || undefined} data-subject={subject} type="button"
     id={`history-tab-${subject}`} role="tab" aria-controls={`history-panel-${subject}`}
     aria-selected={selected} tabIndex={selected ? 0 : -1}
     onFocus={activate} onClick={activate}
@@ -123,7 +128,8 @@ export function ExperienceMotionTile({ subject, title, selected, select, loop }:
       if (!loop && event.pointerType === 'mouse') hoverTimer.current = window.setTimeout(activate, 85);
     }}
     onPointerLeave={cancelHover} onPointerCancel={cancelHover}>
-    <canvas aria-hidden="true" ref={canvasRef} />
+    {!paper ? <canvas aria-hidden="true" ref={canvasRef} />
+      : paper === 'paper' ? <PaperArt subject={subject} /> : <PrintArt subject={subject} style={paper} />}
     <span>{title}</span>
   </button>;
 }

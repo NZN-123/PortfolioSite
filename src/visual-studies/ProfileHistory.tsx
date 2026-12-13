@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { StudyChoice, useStudyChoice } from './StudyChoice';
 import { ExperienceModel } from './ExperienceModel';
+import { artOptions, type TileArt } from './PrintArt';
+import { HistoryConcept, concepts } from './HistoryConcept';
 import { ExperienceMotionTile } from './ExperienceMotionTile';
 import { experienceCategories, resumeExperiences } from './portfolioResume';
 import type { Experience3DStyle } from './experienceModels';
@@ -86,7 +88,8 @@ function ExperienceList({ entries, withCategories = false, media }: {
   </ol>;
 }
 
-function MotionHistory({ categories, loop, vertical }: {
+function MotionHistory({ categories, loop, vertical, paper }: {
+  paper: TileArt;
   loop: boolean;
   vertical: boolean;
   categories: { title: ProfileExperience['category']; items: ProfileExperience[] }[];
@@ -109,7 +112,7 @@ function MotionHistory({ categories, loop, vertical }: {
         event.preventDefault();
         buttons[(keys[event.key] + buttons.length) % buttons.length].focus();
       }}>
-      {categories.map(({ title }, index) => <ExperienceMotionTile key={title}
+      {categories.map(({ title }, index) => <ExperienceMotionTile key={title} paper={paper}
         subject={experienceSubjects[title]} title={title} loop={loop} selected={index === current}
         select={() => setCurrent(index)} />)}
     </div>
@@ -127,7 +130,14 @@ function MotionHistory({ categories, loop, vertical }: {
   </>;
 }
 
+const historyOptions = [...concepts, ...artOptions] as const;
+
 export function ProfileHistory({ confirmed }: { confirmed: boolean }) {
+  const [previewArt, setArt] = useStudyChoice('experienceArt', historyOptions.map(([key]) => key), 'combined', 'profile-experience');
+  const art = confirmed && import.meta.env.PROD ? 'combined' : previewArt;
+  const concept = confirmed && concepts.find(([key]) => key === art)?.[0];
+  const tile = artOptions.find(([key]) => key === art)?.[0];
+  const paper = confirmed && tile && tile !== 'original' ? tile : false;
   const [appearance, setAppearance] = useStudyChoice('experienceStyle', appearanceIds, 'list', 'profile-experience');
   const style = confirmed ? 'motion-loop' : appearance;
   const motion = style === 'motion' || style === 'motion-loop';
@@ -157,6 +167,10 @@ export function ProfileHistory({ confirmed }: { confirmed: boolean }) {
       <div className="profile-detail-title">
         <h3 id="profile-experience-title">경험</h3>{!confirmed && <small>시안용 예시</small>}
       </div>
+      {confirmed && import.meta.env.DEV && <div className="experience-compare">
+        <StudyChoice name="experienceArt" label="경험 디자인" selected={art} select={setArt}
+          options={historyOptions} />
+      </div>}
       {!confirmed && <div className="profile-history-controls">
         {motion ? <label className="experience-motion-select" data-loop={style === 'motion-loop' || undefined}>
           <select aria-label="경험 디자인" name="experienceStyle" value={appearance}
@@ -177,13 +191,13 @@ export function ProfileHistory({ confirmed }: { confirmed: boolean }) {
         </label>}
       </div>}
     </header>
-    <div className="profile-history" data-layout={order} data-style={style}
+    {concept ? <HistoryConcept kind={concept} categories={categories} /> : <div className="profile-history" data-layout={order} data-style={style}
       data-motion-layout={hasMotionLayout ? motionLayout : undefined}>
       {style === 'accordion' ? groups.map(({ title, items }, index) => <details className="profile-history-fold"
         key={title} open={index === 0}>
         <summary><strong>{title}</strong><span>{items.length}건</span></summary>
         <ExperienceList entries={items} withCategories={recent} />
-      </details>) : motion && !recent ? <MotionHistory categories={categories}
+      </details>) : motion && !recent ? <MotionHistory categories={categories} paper={paper}
           loop={style === 'motion-loop'} vertical={hasMotionLayout && motionLayout === 'rail'} />
         : media && !recent ? categories.map(({ title, items }) => (
         <article className="profile-history-feature" key={title}>
@@ -198,6 +212,6 @@ export function ProfileHistory({ confirmed }: { confirmed: boolean }) {
           <h4>{title}</h4>
           <ExperienceList entries={items} withCategories={recent} />
         </div>)}
-    </div>
+    </div>}
   </section>;
 }

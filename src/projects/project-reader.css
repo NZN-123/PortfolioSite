@@ -37,9 +37,8 @@ html:has(.project-reader[open]) { overflow: hidden; }
   margin-inline: auto;
 }
 .reader-page { position: relative; background: white; }
-.reader-page-surface { position: absolute; inset: 0; }
-.reader-page canvas { display: block; width: 100%; height: 100%; }
-.reader-close, .reader-preview-toggle {
+.reader-page img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.reader-fullscreen, .reader-close, .reader-preview-toggle {
   position: absolute;
   top: var(--reader-close-top);
   display: grid;
@@ -53,8 +52,8 @@ html:has(.project-reader[open]) { overflow: hidden; }
 }
 .reader-close { right: max(var(--reader-control-inset), calc((var(--reader-side-space) - var(--reader-close-size)) / 2)); }
 .reader-preview-toggle { display: none; right: calc(var(--reader-control-inset) + var(--reader-close-size) + 8px); }
-:is(.reader-close, .reader-preview-toggle):hover, .reader-preview-toggle[aria-expanded='true'] { background: #505052; }
-:is(.reader-close, .reader-preview-toggle):focus-visible { outline: 2px solid white; outline-offset: 2px; }
+:is(.reader-fullscreen, .reader-close, .reader-preview-toggle):hover, .reader-preview-toggle[aria-expanded='true'] { background: #505052; }
+:is(.reader-fullscreen, .reader-close, .reader-preview-toggle):focus-visible { outline: 2px solid white; outline-offset: 2px; }
 
 .reader-page-previews {
   --reader-art-gutter: max(var(--reader-side-space), calc((100% - var(--reader-art-max)) / 2));
@@ -92,7 +91,7 @@ html:has(.project-reader[open]) { overflow: hidden; }
   font-size: .72rem;
   cursor: pointer;
 }
-.reader-thumbnail canvas {
+.reader-thumbnail img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -101,8 +100,8 @@ html:has(.project-reader[open]) { overflow: hidden; }
   visibility: hidden;
   pointer-events: none;
 }
-.reader-thumbnail canvas[data-ready='true'] { visibility: visible; }
-.reader-thumbnail canvas[data-ready='true'] + span { visibility: hidden; }
+.reader-thumbnail img[data-ready='true'] { visibility: visible; }
+.reader-thumbnail img[data-ready='true'] + span { visibility: hidden; }
 .reader-thumbnail::after {
   content: '';
   position: absolute;
@@ -116,12 +115,38 @@ html:has(.project-reader[open]) { overflow: hidden; }
 .reader-thumbnail:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .reader-status { margin: 0; padding: 15vh 12px; text-align: center; }
 .reader-page .reader-status { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 1em; color: #333; }
+.reader-stage { position: relative; width: 100%; height: 100%; }
+.reader-fullscreen { left: max(var(--reader-control-inset), calc((var(--reader-side-space) - var(--reader-close-size)) / 2)); }
+.reader-stage[data-expanded='true'] {
+  --reader-side-space: 0px;
+  --reader-art-max: none;
+  --reader-close-top: max(6px, env(safe-area-inset-top));
+  --reader-top-space: 0px;
+  padding-top: calc(var(--reader-close-top) + var(--reader-close-size) + 6px);
+  background: #171719;
+}
+.reader-stage[data-expanded='true'] .reader-scroll { padding: 0; }
+.reader-stage[data-expanded='true'] .reader-close { right: var(--reader-control-inset); }
+.reader-stage[data-expanded='true'] .reader-fullscreen { left: max(12px, env(safe-area-inset-left)); }
+@media (min-width: 850px) {
+  .reader-stage[data-expanded='true'] .reader-preview-toggle { display: grid; }
+  .reader-stage[data-expanded='true'] .reader-page-previews {
+    left: auto;
+    right: var(--reader-control-inset);
+    width: min(clamp(64px, 18vw, 100px), max(48px, var(--reader-preview-fit)));
+    display: none;
+    background: #29292b;
+    box-shadow: 0 0 0 3px #29292b;
+  }
+  .reader-stage[data-expanded='true'] .reader-page-previews[data-open='true'] { display: flex; }
+}
 @media (max-width: 850px) {
-  .project-reader {
+  .reader-stage {
     --reader-close-top: calc(12px + env(safe-area-inset-top));
     padding-top: calc(56px + env(safe-area-inset-top));
   }
   .reader-scroll { padding-block: 8px max(24px, env(safe-area-inset-bottom)); }
+
   .reader-close { right: var(--reader-control-inset); }
   .reader-preview-toggle { display: grid; }
   .reader-page-previews {

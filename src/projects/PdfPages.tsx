@@ -1,38 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PDFDocumentLoadingTask, PDFPageProxy, RenderTask } from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+
+export type ReaderPage = {
+  pageNumber: number;
+  width: number;
+  height: number;
+  text: string;
+  base: string;
+};
 
 export function usePdfPages(url: string) {
-  const [pages, setPages] = useState<PDFPageProxy[]>([]);
+  const [pages, setPages] = useState<ReaderPage[]>([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    let disposed = false;
-    let task: PDFDocumentLoadingTask | undefined;
+    const controller = new AbortController();
+    const folder = url.replace(/\/([^/]+)\.pdf$/, '/pages/$1/');
     async function load() {
-      const { getDocument, GlobalWorkerOptions } = await import('pdfjs-dist/legacy/build/pdf.mjs');
-      if (disposed) return;
-      GlobalWorkerOptions.workerSrc = workerUrl;
-      const assets = new URL(`${import.meta.env.BASE_URL}pdf-resources/`, location.origin).href;
-      task = getDocument({
-        url,
-        cMapUrl: assets + 'cmaps/',
-        standardFontDataUrl: assets + 'standard_fonts/',
-        wasmUrl: assets + 'wasm/',
-        iccUrl: assets + 'iccs/',
-      });
-      const doc = await task.promise;
-      const pages = await Promise.all(Array.from({ length: doc.numPages }, (_, index) => doc.getPage(index + 1)));
-      if (!disposed) setPages(pages);
+      const response = await fetch(folder + 'index.json', { signal: controller.signal });
+      if (!response.ok) throw new Error('Missing page index');
+      const index: Omit<ReaderPage, 'base'>[] = await response.json();
+      if (!index.length) throw new Error('Empty page index');
+      setPages(index.map(page => ({ ...page, base: folder + page.pageNumber })));
     }
-    void load().catch(() => { if (!disposed) setFailed(true); });
-    return () => { disposed = true; void task?.destroy(); };
+    void load().catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
   }, [url]);
-
   return { pages, failed };
 }
 
 export function PdfPages({ pages, failed, title }: {
-  pages: PDFPageProxy[];
+  pages: ReaderPage[];
   failed: boolean;
   title: string;
 }) {
@@ -41,68 +37,26 @@ export function PdfPages({ pages, failed, title }: {
   return pages.map(page => <PdfPage key={page.pageNumber} page={page} title={title} />);
 }
 
-function PdfPage({ page, title }: { page: PDFPageProxy; title: string }) {
-  const surface = useRef<HTMLDivElement>(null);
-  const [nearby, setNearby] = useState(false);
+function PdfPage({ page, title }: { page: ReaderPage; title: string }) {
+  const surface = useRef<HTMLElement>(null);
+  const [nearby, setNearby] = useState(page.pageNumber === 1);
   const [failed, setFailed] = useState(false);
-  const [description, setDescription] = useState('');
-  const size = page.getViewport({ scale: 1 });
   useEffect(() => {
     const node = surface.current!;
     const visibility = new IntersectionObserver(([entry]) => setNearby(entry.isIntersecting), {
-      root: node.closest('.reader-scroll'), rootMargin: '100% 0px',
+      root: node.closest('.reader-scroll'), rootMargin: '50% 0px',
     });
     visibility.observe(node);
     return () => visibility.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!nearby) return;
-    let disposed = false;
-    void page.getTextContent().then(content => {
-      if (!disposed) setDescription(content.items.map(item => 'str' in item ? item.str : '').join(' '));
-    }).catch(() => {});
-    const container = surface.current!;
-    let task: RenderTask | undefined;
-    let lastWidth = 0;
-    function draw() {
-      const width = container.clientWidth;
-      if (!width || width === lastWidth) return;
-      lastWidth = width;
-      task?.cancel();
-      const original = page.getViewport({ scale: 1 });
-      const scale = Math.min(
-        width * Math.min(window.devicePixelRatio, 2) / original.width,
-        Math.sqrt(8_000_000 / (original.width * original.height)),
-        8192 / Math.max(original.width, original.height),
-      );
-      const viewport = page.getViewport({ scale });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-      const render = page.render({ canvas, viewport });
-      task = render;
-      void render.promise.then(() => {
-        if (disposed || render !== task) return;
-        container.replaceChildren(canvas);
-        setFailed(false);
-      }).catch(() => { if (!disposed && render === task) setFailed(true); });
-    }
-    const resize = new ResizeObserver(draw);
-    resize.observe(container);
-    draw();
-    return () => {
-      disposed = true;
-      resize.disconnect();
-      task?.cancel();
-      container.replaceChildren();
-    };
-  }, [nearby, page]);
-
-  return <section className="reader-page" style={{ aspectRatio: `${size.width} / ${size.height}` }}
+  return <section ref={surface} className="reader-page" style={{ aspectRatio: `${page.width} / ${page.height}` }}
     aria-label={`${title} ${page.pageNumber}페이지`}>
-    <div className="reader-page-surface" ref={surface} aria-hidden="true" />
-    {description && <p className="sr-only">{description}</p>}
-    {failed && <p className="reader-status" role="alert">이 페이지를 표시할 수 없어요.</p>}
+    {nearby && !failed && <picture>
+      <source media="(max-width: 640px)" srcSet={page.base + '-1080.webp'} />
+      <img src={page.base + '-2400.webp'} alt="" decoding="async" onError={() => setFailed(true)} />
+    </picture>}
+    {page.text && <p className="sr-only">{page.text}</p>}
+    {failed && <button className="reader-status" onClick={() => setFailed(false)}>페이지 다시 불러오기</button>}
   </section>;
 }
