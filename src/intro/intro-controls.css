@@ -1,0 +1,26 @@
+.intro-loading-skip {
+  position: fixed;
+  z-index: 5;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(80px, calc(60px + env(safe-area-inset-bottom)));
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #ced4d8;
+  border-radius: 24px;
+  background: #fff;
+  color: #1c2833;
+  font-size: 14px;
+  font-weight: 600;
+}
+.intro-loading-skip:focus-visible { outline: 3px solid #2161be; outline-offset: 3px; }
+
+.intro-profile-reveal .hc-wide :is(.hc-sheet, .hc-backsheet, .hc-pocket, .hc-ribbon),
+.intro-profile-reveal .hc-wide .hc-ribbon::before,
+.intro-profile-reveal .hc-wide .hc-ribbon b::after {
+  animation-play-state: var(--desk-playback, paused);
+}
+
+.error-status { width: max-content; max-width: calc(100% - 32px); }
+.intro-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; }
+.intro-error-actions button { white-space: nowrap; }
+.intro-error-actions button:focus-visible { outline: 3px solid #2161be; outline-offset: 2px; }

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { prepareImage } from './prepareImage';
+import { observeMotionVisibility } from './motionVisibility';
 import { createIntroTimeline } from './createIntroTimeline';
 import type { IntroTimeline } from './createIntroTimeline';
 import { INTRO, clamp01, sampleIntro, smooth } from './introConfig';
@@ -20,6 +22,7 @@ import { cityPhoto, handAssetsPath } from '../visual-studies/studies';
 import type { CloudOverlay, HandBackdrop, IntroStudy } from '../visual-studies/studies';
 import '../styles/intro.css';
 import '../styles/type-city.css';
+import './intro-controls.css';
 
 type Status = 'loading' | 'ready' | 'static' | 'error';
 declare global {
@@ -28,11 +31,17 @@ declare global {
   }
 }
 
+function isBodyAnchor(target: HTMLElement, reveal: HTMLElement | null, aboutHref?: string) {
+  const about = aboutHref ? document.getElementById(aboutHref.slice(1)) : null;
+  return reveal?.contains(target) || about?.contains(target)
+    || /^(about|projects-title|profile-.+|contact)$/.test(target.id);
+}
+
 function ArrowDown() {
   return <svg width="16" height="22" viewBox="0 0 16 22" fill="none" aria-hidden="true"><path d="M8 1v19m-6-6 6 6 6-6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
-export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayout, trailOptions, projectControls, projectContent, pageGround, refinedTypeWindow, identity = 'UI/UX 디자인', aboutHref, revealContent, revealCloud = false, children }: {
+export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayout, trailOptions, projectControls, projectContent, pageGround, refinedTypeWindow, identity = 'UI/UX 디자인', aboutHref, revealContent, revealCloud = false, hideDefaultGallery = false, children }: {
   study?: IntroStudy;
   handBackdrop?: HandBackdrop;
   cloudOverlay?: CloudOverlay;
@@ -46,6 +55,7 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
   aboutHref?: string;
   revealContent?: ReactNode;
   revealCloud?: boolean;
+  hideDefaultGallery?: boolean;
   children?: ReactNode;
 } = {}) {
   const requested = new URLSearchParams(window.location.search).get('opening');
@@ -58,7 +68,10 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
   const sequenceRef = useRef<HTMLDivElement>(null);
   const projectRef = useRef<HTMLElement>(null);
   const revealRef = useRef<HTMLDivElement>(null);
-  const profileFirst = Boolean(revealContent);
+  const profileFirst = Boolean(revealContent) || hideDefaultGallery;
+  const staticRequested = useRef(false);
+  const stopLoading = useRef<(() => void) | null>(null);
+  const pendingTarget = useRef<HTMLElement | null>(null);
   const focusAfterSeek = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -81,6 +94,7 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
   const replayRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<IntroTimeline | null>(null);
   const [status, setStatus] = useState<Status>('loading');
+  const [cloudVisible, setCloudVisible] = useState(false);
   const [phase, setPhase] = useState<IntroPhase>('opening');
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -93,25 +107,91 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
   }, [pageGround]);
 
   useEffect(() => {
-    if (status === 'loading') return;
-    const scrollToAnchor = () => {
-      const hash = window.location.hash;
-      const target = document.getElementById(hash.slice(1));
-      const about = aboutHref ? document.getElementById(aboutHref.slice(1)) : null;
-      if (!target || !(about?.contains(target) || (profileFirst && hash === '#projects-title'))) return;
-      if (profileFirst && about?.contains(target) && timelineRef.current) {
-        const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-        const offset = target.getBoundingClientRect().top - about.getBoundingClientRect().top - margin;
-        timelineRef.current.seek(1, 'instant');
-        if (offset) window.scrollBy({ top: offset, behavior: 'instant' });
+    // The folder and ribbon use CSS keyframes, including on pseudo-elements.
+    const history = sectionRef.current?.querySelector<HTMLElement>('.hc-single');
+    if (!history) return;
+    const disconnect = observeMotionVisibility(history, playing => {
+      history.style.setProperty('--desk-playback', playing ? 'running' : 'paused');
+    });
+    return () => {
+      disconnect();
+      history.style.removeProperty('--desk-playback');
+    };
+  }, [revealContent]);
+
+  function skipLoading(target: HTMLElement) {
+    focusAfterSeek.current = false;
+    pendingTarget.current = target;
+    staticRequested.current = true;
+    stopLoading.current?.();
+  }
+
+  function skipToContent() {
+    const target = document.getElementById(profileFirst ? 'about' : 'projects-title')
+      ?? revealRef.current ?? projectRef.current;
+    if (!target) return;
+    if (status === 'loading') return skipLoading(target);
+    if (target.id) history.replaceState(history.state, '', `#${target.id}`);
+    target.scrollIntoView({ behavior: 'instant' });
+    if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+
+  useEffect(() => {
+    let previousY = window.scrollY;
+    const cancelFocus = () => { focusAfterSeek.current = false; };
+    const onScroll = () => {
+      if (window.scrollY < previousY) cancelFocus();
+      previousY = window.scrollY;
+    };
+    const onWheel = (event: WheelEvent) => { if (event.deltaY < 0) cancelFocus(); };
+    const onAnchorClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href*="#"]') : null;
+      if (!link || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      cancelFocus();
+      if (link.hash && link.hash !== '#intro' && link.href === location.href && !event.defaultPrevented) {
+        const target = document.getElementById(link.hash.slice(1));
+        if (target && isBodyAnchor(target, revealRef.current ?? projectRef.current, aboutHref)) {
+          event.preventDefault();
+          scrollToAnchor();
+        }
+      }
+    };
+    function scrollToAnchor() {
+      cancelFocus();
+      const target = pendingTarget.current ?? document.getElementById(location.hash.slice(1));
+      if (!target || target.id === 'intro') return;
+      const reveal = profileFirst ? revealRef.current : projectRef.current;
+      if (!pendingTarget.current && !isBodyAnchor(target, reveal, aboutHref)) return;
+      if (status === 'loading') {
+        skipLoading(target);
         return;
       }
-      // Pinning the intro changes the anchor's position after the page has loaded.
-      target.scrollIntoView();
-    };
-    scrollToAnchor();
+      const requested = Boolean(pendingTarget.current);
+      pendingTarget.current = null;
+      if (reveal?.contains(target) && timelineRef.current) {
+        const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+        const offset = target.getBoundingClientRect().top - reveal.getBoundingClientRect().top - margin;
+        timelineRef.current.seek(1, 'instant', Math.max(0, offset));
+      } else {
+        target.scrollIntoView({ behavior: 'instant' });
+      }
+      if (requested) {
+        if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    }
+    if (status !== 'loading') scrollToAnchor();
     window.addEventListener('hashchange', scrollToAnchor);
-    return () => window.removeEventListener('hashchange', scrollToAnchor);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
+    document.addEventListener('click', onAnchorClick);
+    return () => {
+      window.removeEventListener('hashchange', scrollToAnchor);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', onWheel);
+      document.removeEventListener('click', onAnchorClick);
+    };
   }, [aboutHref, profileFirst, status]);
 
   useEffect(() => {
@@ -127,7 +207,11 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
     const backdrop = createSpaceBackdrop(spaceRef.current);
     spaceControllerRef.current = backdrop;
     const resize = () => backdrop.resize(stage.clientWidth, stage.clientHeight);
-    const observer = new ResizeObserver(resize);
+    let resizeFrame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(resize);
+    });
     let resolution: MediaQueryList;
     const watchResolution = () => {
       resolution = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
@@ -142,6 +226,7 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
     resize();
     watchResolution();
     return () => {
+      cancelAnimationFrame(resizeFrame);
       observer.disconnect();
       resolution.removeEventListener('change', changedResolution);
       backdrop.dispose();
@@ -164,13 +249,19 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
     let fold: ReturnType<typeof createFoldOpening> | undefined;
     let typeCity: ReturnType<typeof createTypeCityOpening>;
     let timeline: IntroTimeline | undefined;
-    let current = sampleIntro(reduced ? 0.62 : 0);
+    const initialTarget = document.getElementById(location.hash.slice(1));
+    if (initialTarget && isBodyAnchor(initialTarget, revealRef.current ?? projectRef.current, aboutHref)) {
+      staticRequested.current = true;
+    }
+    const useStatic = reduced || staticRequested.current;
+    let current = sampleIntro(useStatic ? 0.62 : 0);
     let lastHandTime: number | undefined;
     let lastStudyProgress: number | undefined;
+    let lastCloudVisible: boolean | undefined;
     let currentPhase = current.phase;
     setPhase(currentPhase);
     let width = stage.clientWidth, height = stage.clientHeight;
-    let currentStatus: Status = reduced ? 'static' : 'loading';
+    let currentStatus: Status = useStatic ? 'static' : 'loading';
     let paintedStatus: Status | undefined;
 
     const reveal = (profileFirst ? revealRef.current : projectRef.current)!;
@@ -200,7 +291,10 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
         : clamp01((radius - 8) / Math.min(140, width * 0.2));
       reveal.style.setProperty('--gallery-content-opacity', String(ink));
       if (focusAfterSeek.current && ready) {
-        reveal.querySelector<HTMLElement>(profileFirst ? '#about-title' : '#projects-title')?.focus({ preventScroll: true });
+        const target = reveal.querySelector<HTMLElement>(profileFirst ? '#about-title' : '#projects-title')
+          ?? reveal.querySelector<HTMLElement>('#about, #projects-title') ?? reveal;
+        if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
         focusAfterSeek.current = false;
       }
     };
@@ -282,6 +376,11 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
           ? smooth(clamp01((frame.progress - INTRO.openingEnd) / (INTRO.startCueTarget - INTRO.openingEnd)))
           : frame.handOpacity;
         foreground.style.setProperty('--cloud-visibility', String(cloudOpacity));
+        const visible = cloudOpacity > 0;
+        if (visible !== lastCloudVisible) {
+          lastCloudVisible = visible;
+          setCloudVisible(visible);
+        }
         if (cloudOverlay === 'drift-photo' || cloudOverlay === 'blender-volume') {
           foreground.style.setProperty('--cloud-drift', String(smooth(clamp01((frame.progress - 0.409) / 0.151))));
         }
@@ -292,12 +391,15 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
       }
       if (currentPhase !== frame.phase) { currentPhase = frame.phase; setPhase(frame.phase); }
       if (controller && frame.clipTime !== lastHandTime) {
-        controller.setClipTime(frame.clipTime); controller.render();
+        controller.setClipTime(frame.clipTime);
+        // The aperture still tracks the projected tips after the hands fade out.
+        if (frame.handOpacity > 0) controller.render();
         lastHandTime = frame.clipTime;
       }
     };
 
     const paint = (frame: IntroFrame, force = false) => {
+      if (frame.progress < current.progress) focusAfterSeek.current = false;
       const refresh = force || paintedStatus !== currentStatus;
       if (refresh || frame.progress !== current.progress) paintEncounter(frame);
       if (refresh || frame.contactSeed > 0 || current.contactSeed > 0 || focusAfterSeek.current) paintReveal(frame);
@@ -310,25 +412,31 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
       paintedStatus = currentStatus;
     };
 
+    let resizeFrame = 0;
     const observer = new ResizeObserver(() => {
-      const nextWidth = stage.clientWidth, nextHeight = stage.clientHeight;
-      if (nextWidth === width && nextHeight === height) return;
-      width = nextWidth; height = nextHeight;
-      if (studyLayer?.hasAttribute('data-plate-ready')) paintTypeWindowPlate(studyLayer, width, height);
-      controller?.resize(width, height);
-      fold?.resize(width, height);
-      typeCity?.resize(width, height);
-      lastHandTime = undefined;
-      paint(current, true);
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        const nextWidth = stage.clientWidth, nextHeight = stage.clientHeight;
+        if (nextWidth !== width || nextHeight !== height) {
+          width = nextWidth; height = nextHeight;
+          if (studyLayer?.hasAttribute('data-plate-ready')) paintTypeWindowPlate(studyLayer, width, height);
+          controller?.resize(width, height);
+          fold?.resize(width, height);
+          typeCity?.resize(width, height);
+          lastHandTime = undefined;
+          paint(current, true);
+        }
+        if (profileFirst) timeline?.refresh();
+      });
     });
     observer.observe(stage);
-    const revealObserver = profileFirst ? new ResizeObserver(() => timeline?.refresh()) : undefined;
-    revealObserver?.observe(reveal);
-    paint(current);
+    if (profileFirst) observer.observe(reveal);
 
-    const fail = () => {
+    const stop = (next: 'static' | 'error') => {
       if (!alive || abort.signal.aborted) return;
-      currentStatus = 'error';
+      currentStatus = next;
+      abort.abort();
+      window.clearTimeout(timeout);
       timeline?.dispose();
       if (timelineRef.current === timeline) timelineRef.current = null;
       timeline = undefined;
@@ -338,79 +446,101 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
       fold = undefined;
       typeCity?.dispose();
       typeCity = undefined;
-      setStatus('error');
+      setStatus(next);
       paint(sampleIntro(0.62));
-      abort.abort();
     };
+    let loadingStage = 'initialize';
+    const warn = (stage: string, error: unknown) => {
+      console.warn('[portfolio-intro]', { stage, currentSrc: backgroundRef.current?.currentSrc, error });
+    };
+    const fail = (reason: string, error: unknown) => {
+      if (!alive || abort.signal.aborted) return;
+      warn(reason, error);
+      stop('error');
+    };
+    stopLoading.current = () => stop('static');
 
     const initialize = async () => {
-      if (reduced) {
-        currentStatus = 'static'; setStatus('static');
-        paint(sampleIntro(0.62));
-        return;
-      }
-      setStatus('loading');
-      const image = backgroundRef.current!;
-      const backgroundReady = image.decode().then(() => true, () => false);
-      const foregroundReady = foreground && cloudOverlay
-        ? prepareCloudForeground(foreground, cloudOverlay).then(() => {
-          if (alive && !abort.signal.aborted) foreground.dataset.ready = '';
-        }, () => {
-          if (alive && !abort.signal.aborted) foreground.removeAttribute('data-ready');
-        })
-        : undefined;
-      const titleReady = smoothHandoff ? document.fonts.load('850 1em "Study Geist"').catch(() => []) : undefined;
-      const typeCanvas = typeCanvasRef.current;
-      if (typeCanvas) {
-        void Promise.all([backgroundReady, import('./createTypeCityOpening')]).then(([ready, module]) => {
-          if (!ready || !alive || abort.signal.aborted) return;
-          typeCity = module.createTypeCityOpening(typeCanvas, stage, image);
-          typeCity?.resize(width, height);
-          typeCity?.paint(clamp01(current.progress / INTRO.openingEnd));
-        }).catch(() => { typeCity?.dispose(); typeCity = undefined; });
-      }
-      const foldCanvas = foldCanvasRef.current;
-      if (foldLayer && foldCanvas) {
-        // Keep the folded preview visible while WebGL prepares its first frame.
-        void Promise.all([backgroundReady, import('./createFoldOpening')]).then(([ready, module]) => {
-          if (!ready || !alive || abort.signal.aborted) return;
-          fold = module.createFoldOpening({
-            stage, layer: foldLayer, canvas: foldCanvas, image,
-            seek: (progress, behavior) => timeline?.seek(progress, behavior),
-          });
-          fold.resize(width, height);
-          fold.paint(clamp01(current.progress / INTRO.openingEnd));
-        }).catch(() => { foldLayer.removeAttribute('data-live'); });
-      }
       try {
+        paint(current);
+        if (useStatic) {
+          currentStatus = 'static'; setStatus('static');
+          paint(sampleIntro(0.62));
+          return;
+        }
+        setStatus('loading');
+        const image = backgroundRef.current!;
+        const backgroundReady = prepareImage(image, abort.signal).then(() => true, error => {
+          if (!abort.signal.aborted) warn('background', error);
+          return false;
+        });
+        if (foreground && cloudOverlay) prepareCloudForeground(foreground, cloudOverlay, abort.signal);
+        const titleReady = smoothHandoff ? document.fonts?.load('850 1em "Study Geist"').catch(() => []) : undefined;
+        const typeCanvas = typeCanvasRef.current;
+        if (typeCanvas) {
+          void Promise.all([backgroundReady, import('./createTypeCityOpening')]).then(([ready, module]) => {
+            if (!ready || !alive || abort.signal.aborted) return;
+            typeCity = module.createTypeCityOpening(typeCanvas, stage, image);
+            typeCity?.resize(width, height);
+            typeCity?.paint(clamp01(current.progress / INTRO.openingEnd));
+          }).catch(() => { typeCity?.dispose(); typeCity = undefined; });
+        }
+        const foldCanvas = foldCanvasRef.current;
+        if (foldLayer && foldCanvas) {
+          // Keep the folded preview visible while WebGL prepares its first frame.
+          void Promise.all([backgroundReady, import('./createFoldOpening')]).then(([ready, module]) => {
+            if (!ready || !alive || abort.signal.aborted) return;
+            fold = module.createFoldOpening({
+              stage, layer: foldLayer, canvas: foldCanvas, image,
+              seek: (progress, behavior) => timeline?.seek(progress, behavior),
+            });
+            fold.resize(width, height);
+            fold.paint(clamp01(current.progress / INTRO.openingEnd));
+          }).catch(() => { foldLayer.removeAttribute('data-live'); });
+        }
+        loadingStage = 'hand-import';
         const { createHandScene } = await import('./createHandScene');
         if (!alive || abort.signal.aborted) return;
+        loadingStage = 'hand-load';
         controller = await createHandScene({
           canvas, surface: handBackdrop?.handSurface, cloudReveal: handBackdrop?.cloudReveal && !cloudOverlay,
-          signal: abort.signal, onError: fail,
+          signal: abort.signal, onError: (error, reason) => fail(reason, error),
         });
-        if (!alive || abort.signal.aborted) { controller.dispose(); return; }
-        const [ready] = await Promise.all([backgroundReady, foregroundReady, titleReady]);
-        if (!ready) throw new Error('Background failed');
-        if (!alive || abort.signal.aborted) { controller.dispose(); return; }
+        if (!alive || abort.signal.aborted) { controller?.dispose(); return; }
+        // A stalled background can finish later over the existing CSS ground.
+        loadingStage = 'opening-assets';
+        let graceTimer: number | undefined;
+        const grace = new Promise<void>(resolve => { graceTimer = window.setTimeout(resolve, 1500); });
+        await Promise.all([Promise.race([backgroundReady, grace]), titleReady]);
+        window.clearTimeout(graceTimer);
+        if (!alive || abort.signal.aborted) { controller?.dispose(); return; }
+        loadingStage = 'first-render';
         if (refinedTypeWindow && studyLayer) paintTypeWindowPlate(studyLayer, width, height);
         controller.resize(width, height);
         // Upload the first hand frame before the scroll controls become interactive.
         controller.render();
         lastHandTime = 0;
+        if (abort.signal.aborted) return;
+        loadingStage = 'timeline';
         currentStatus = 'ready'; setStatus('ready');
+        // Pinning adds scroll distance above a project reached while the GLB was loading.
+        const focused = document.activeElement;
+        const row = focused instanceof HTMLElement && focused.closest('.project-gallery') ? focused : null;
+        const bounds = row?.getBoundingClientRect();
         timeline = createIntroTimeline({ section, stage: sequenceRef.current!, onFrame: paint });
         timelineRef.current = timeline;
+        if (row && bounds && bounds.bottom > 0 && bounds.top < window.innerHeight) {
+          row.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
         timeline.apply();
       } catch (error) {
-        if (!alive || abort.signal.aborted) return;
-        fail();
+        fail(loadingStage, error);
       }
     };
 
     const timeout = window.setTimeout(() => {
       if (currentStatus !== 'loading') return;
-      fail();
+      fail(loadingStage, new Error('Intro timed out after 20s'));
     }, 20000);
     void initialize().finally(() => window.clearTimeout(timeout));
 
@@ -421,7 +551,8 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
     if (import.meta.env.DEV) window.__portfolioIntro = debug;
 
     return () => {
-      alive = false; window.clearTimeout(timeout); abort.abort(); observer.disconnect(); revealObserver?.disconnect();
+      stopLoading.current = null;
+      alive = false; window.clearTimeout(timeout); abort.abort(); observer.disconnect(); cancelAnimationFrame(resizeFrame);
       timeline?.dispose(); controller?.dispose(); fold?.dispose(); typeCity?.dispose();
       if (timelineRef.current === timeline) timelineRef.current = null;
       if (window.__portfolioIntro === debug) delete window.__portfolioIntro;
@@ -429,12 +560,12 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
       studyLayer?.removeAttribute('data-plate-ready');
       document.documentElement.style.removeProperty('--scroll-track');
     };
-  }, [reduced, variant, study, handBackdrop, cloudOverlay, projectLayout, refinedTypeWindow, profileFirst]);
+  }, [reduced, variant, study, handBackdrop, cloudOverlay, projectLayout, refinedTypeWindow, profileFirst, aboutHref]);
 
-  const gallery = <ProjectGallery galleryRef={profileFirst ? undefined : projectRef} headingLevel="h2"
+  const gallery = hideDefaultGallery ? null : <ProjectGallery galleryRef={profileFirst ? undefined : projectRef} headingLevel="h2"
     layout={projectLayout} trailOptions={trailOptions} aboutHref={aboutHref} aboutAbove={profileFirst}
     controls={projectControls} content={projectContent}
-    cloudActive={profileFirst || phase === 'retreat' || phase === 'complete' || status === 'error'}
+    cloudActive={status === 'ready' && (profileFirst || phase === 'retreat' || phase === 'complete')}
     introHref={study ? '#intro' : variant === 'fold' ? undefined : `/?opening=${variant}#intro`} />;
 
   return <main id="intro" data-page-ground={pageGround}>
@@ -478,6 +609,7 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
               <img className="intro-poster" src="/assets/fallback/type-city-contact.webp" alt="" />
             </picture> : <img className="intro-poster" src={INTRO.poster} alt="" />)}
           </div>
+          {status === 'loading' && <button type="button" className="intro-loading-skip" onClick={skipToContent}>{profileFirst ? '소개 바로 보기' : '프로젝트 바로 보기'} ↓</button>}
           {status === 'ready' && <button type="button" className="skip-motion" onClick={() => { focusAfterSeek.current = true; timelineRef.current?.seek(1, 'instant'); }}>모션 건너뛰기</button>}
           {variant === 'fold' && status === 'ready' && <p className="fold-cue" aria-hidden="true">좌우로 끌어 펼치기</p>}
           <button ref={startRef} type="button" className="start-cue" onClick={() => timelineRef.current?.seek(INTRO.startCueTarget)} tabIndex={status === 'ready' && phase === 'opening' ? 0 : -1}>
@@ -485,22 +617,28 @@ export function IntroExperience({ study, handBackdrop, cloudOverlay, projectLayo
           </button>
           <div ref={replayRef} className="encounter-actions">
             <button type="button" onClick={() => { focusAfterSeek.current = true; timelineRef.current?.seek(1); }}>{profileFirst ? '소개 보기 ↓' : '프로젝트 보기 ↓'}</button>
-            <button type="button" className="replay-control" onClick={() => timelineRef.current?.seek(0)}>다시 보기</button>
+            <button type="button" className="replay-control" onClick={() => { focusAfterSeek.current = false; timelineRef.current?.seek(0); }}>다시 보기</button>
           </div>
           {status === 'loading' && <p className="scene-status" role="status">장면을 준비하고 있어요</p>}
-          {status === 'error' && <div className="error-status" role="status"><p>3D 화면을 불러오지 못했어요.</p><button type="button" onClick={() => window.location.reload()}>다시 불러오기</button></div>}
-          <p className="sr-only" role="status">{status === 'static' ? `모션 줄이기 설정에 따라 정지 화면으로 표시합니다. 아래에 ${profileFirst ? '소개와 프로젝트 목록이' : '프로젝트 목록이'} 이어집니다.` : phase === 'contact' ? '두 손끝이 맞닿았습니다.' : phase === 'complete' ? `${profileFirst ? '소개가' : '프로젝트 목록이'} 열렸습니다.` : ''}</p>
+          {status === 'error' && <div className="error-status" role="status">
+            <p>3D 화면을 불러오지 못했어요.</p>
+            <div className="intro-error-actions">
+              <button type="button" onClick={() => window.location.reload()}>다시 불러오기</button>
+              <button type="button" onClick={skipToContent}>{profileFirst ? '소개 바로 보기' : '프로젝트 바로 보기'} ↓</button>
+            </div>
+          </div>}
+          <p className="sr-only" role="status">{status === 'static' ? `정지 화면으로 표시합니다. 아래에 ${profileFirst ? '소개와 프로젝트 목록이' : '프로젝트 목록이'} 이어집니다.` : phase === 'contact' ? '두 손끝이 맞닿았습니다.' : phase === 'complete' ? `${profileFirst ? '소개가' : '프로젝트 목록이'} 열렸습니다.` : ''}</p>
         </div>
         {profileFirst ? <div className="intro-profile-reveal" data-profile-cloud={revealCloud ? '' : undefined} ref={revealRef} inert>
-          {revealCloud && <TrailCloudBackdrop active={phase === 'complete' || status === 'error'} />}
-          <div className="intro-profile-reveal-content">{revealContent}</div>
+          {revealCloud && <TrailCloudBackdrop active={status === 'ready' && phase === 'complete'} />}
+          <div className="intro-profile-reveal-content">{revealContent ?? (hideDefaultGallery ? children : null)}</div>
         </div> : gallery}
         <canvas ref={canvasRef} className="hand-canvas" aria-hidden="true" />
         {cloudOverlay && <CloudForeground mode={cloudOverlay} image={background} portrait={handBackdrop?.portrait}
-          layerRef={cloudForegroundRef} active={status === 'ready' && phase !== 'opening' && phase !== 'complete'} />}
+          layerRef={cloudForegroundRef} active={status === 'ready' && cloudVisible} />}
       </div>
     </section>
     {profileFirst && gallery}
-    {children}
+    {(!hideDefaultGallery || revealContent != null) && children}
   </main>;
 }

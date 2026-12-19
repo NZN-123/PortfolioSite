@@ -18,6 +18,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { INTRO } from './introConfig';
 import { applyHandSkin } from './applyHandSkin';
 import { createCloudReveal } from './createCloudReveal';
 import type {
@@ -100,12 +101,19 @@ export async function createHandScene(
   let clipTime = 0;
   let width = 1;
   let height = 1;
+  let stage = 'webgl-create';
+  let creationMessage = '';
+  let shaderError: Error | undefined;
+  const onCreationError = (event: Event) => {
+    creationMessage = (event as WebGLContextEvent).statusMessage || 'webglcontextcreationerror';
+  };
 
   const dispose = () => {
     if (disposed) return;
     disposed = true;
     request.abort();
     signal?.removeEventListener('abort', onAbort);
+    canvas.removeEventListener('webglcontextcreationerror', onCreationError);
     canvas.removeEventListener('webglcontextlost', onContextLost);
     if (mixer && model) {
       mixer.stopAllAction();
@@ -121,21 +129,26 @@ export async function createHandScene(
     counted = false;
   };
   const onAbort = () => {
-    request.abort();
-    if (loaded) dispose();
+    dispose();
   };
   const onContextLost = (event: Event) => {
     event.preventDefault();
     if (disposed) return;
     dispose();
-    options.onError?.(new Error('3D 화면을 불러오지 못했어요. 새로고침해 주세요.'));
+    options.onError?.(new Error((event as WebGLContextEvent).statusMessage || 'webglcontextlost'), 'webgl-lost');
   };
 
   signal?.addEventListener('abort', onAbort, { once: true });
 
   try {
     if (signal?.aborted) throw abortError();
+    canvas.addEventListener('webglcontextcreationerror', onCreationError);
     renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+    canvas.removeEventListener('webglcontextcreationerror', onCreationError);
+    renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+      const logs = [gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)];
+      shaderError = new Error(logs.filter(Boolean).join('\n') || 'Hand shader link failed');
+    };
     activeSceneCount += 1;
     counted = true;
     renderer.setClearColor(0x000000, 0);
@@ -144,16 +157,25 @@ export async function createHandScene(
     renderer.toneMappingExposure = 0.95;
     canvas.addEventListener('webglcontextlost', onContextLost);
 
+    stage = 'glb-fetch';
     const modelUrl = new URL(options.modelUrl ?? DEFAULT_MODEL_URL, window.location.href);
-    const response = await fetch(modelUrl, { signal: request.signal });
-    if (!response.ok) throw new Error(`The hand asset could not be loaded (${response.status}).`);
+    const response = await fetch(modelUrl, { signal: request.signal }).catch((cause: unknown) => {
+      if (request.signal.aborted) throw abortError();
+      throw new Error(`Fetch failed: ${modelUrl}`, { cause });
+    });
+    if (!response.ok) throw new Error(`The hand asset could not be loaded (${response.status}): ${modelUrl}`);
     const data = await response.arrayBuffer();
     if (request.signal.aborted) throw abortError();
 
+    stage = 'glb-parse';
     const loader = new GLTFLoader();
     const gltf = await loader.parseAsync(data, new URL('.', modelUrl).href);
+    if (disposed || request.signal.aborted) {
+      disposeModel(gltf.scene);
+      throw abortError();
+    }
+    stage = 'hand-setup';
     model = gltf.scene;
-    if (request.signal.aborted) throw abortError();
 
     const sourceCamera = gltf.cameras.find(
       (camera): camera is PerspectiveCamera => camera instanceof PerspectiveCamera,
@@ -230,7 +252,8 @@ export async function createHandScene(
       // Preserve enough horizontal room for both palms in portrait layouts.
       sourceCamera.zoom = Math.min(1, aspect / MIN_PORTRAIT_FRAMING_ASPECT);
       sourceCamera.updateProjectionMatrix();
-      renderer!.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+      const cap = window.matchMedia(INTRO.mobileQuery).matches ? 1.25 : MAX_PIXEL_RATIO;
+      renderer!.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
       renderer!.setSize(width, height, false);
     };
     const render = () => {
@@ -238,6 +261,8 @@ export async function createHandScene(
       scene.updateMatrixWorld(true);
       renderer!.render(scene, sourceCamera);
       cloudReveal?.render(renderer!, width / height, clipTime);
+      // Let Three finish the render pass before releasing its resources.
+      if (shaderError) throw shaderError;
     };
     const worldA = new Vector3();
     const worldB = new Vector3();
@@ -293,7 +318,9 @@ export async function createHandScene(
   } catch (cause: unknown) {
     dispose();
     const error = cause instanceof Error ? cause : new Error(String(cause));
-    if (error.name !== 'AbortError') options.onError?.(error);
+    if (error.name !== 'AbortError') {
+      options.onError?.(creationMessage ? new Error(creationMessage, { cause: error }) : error, stage);
+    }
     throw error;
   }
 }

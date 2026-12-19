@@ -248,7 +248,7 @@
 
 /* Keep both windows in view as one recedes and the other takes focus. */
 .skill-laptop-story[data-transition='windows'] .skill-laptop-display {
-  background: #a69a8b url('/assets/visual-studies/skill-wallpaper-light.jpg?v=2') center / cover no-repeat;
+  background: var(--c-wallpaper, #a69a8b);
 }
 .skill-laptop-story[data-theme='dark'][data-transition='windows'] .skill-laptop-display {
   background-color: #151626;

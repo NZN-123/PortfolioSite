@@ -1,13 +1,20 @@
 import { useState } from 'react';
 import { IntroExperience } from '../intro/IntroExperience';
 import { projects } from '../projects/projects';
+import { ProjectRowVariantContext } from '../projects/projectRowVariant';
 import type { TrailBackgroundTransition } from '../projects/trailFollowOptions';
 import { StudyChoice, useStudyChoice } from './StudyChoice';
 import { PortfolioProjectStudies } from './PortfolioProjectStudies';
 import { PortfolioProfile } from './PortfolioProfile';
 import { portfolioResume } from './portfolioResume';
 import { handStudyOpenings, latestHandBackdrops } from './studies';
+import { ContactFooter } from './ContactFooter';
+import { ExperienceVariantContext } from './ExperienceVariants';
 import './portfolio-about-study.css';
+import './portfolio-additions.css';
+import '../styles/cloud-theme.css';
+import '../styles/typography-variants.css';
+import '../styles/section-detail.css';
 
 const pageGrounds = [{ id: 'white', title: '흰색' }, { id: 'ivory', title: '아이보리' }] as const;
 type PageGround = (typeof pageGrounds)[number]['id'];
@@ -120,12 +127,18 @@ export function PortfolioAboutStudy({ detailed = false, profileFirst = false, cl
       refinedTypeWindow identity={confirmed ? `${portfolioResume.name} · ${portfolioResume.role}` : '이름 · UI/UX 디자인'}
       aboutHref="#about" revealContent={profileFirst ? profile : undefined} revealCloud={cloudAbove}>
       {!profileFirst && profile}
+      {confirmed && <ContactFooter email={portfolioResume.email} />}
     </IntroExperience>
   </>;
 }
 
 export default function FinalPortfolio() {
-  return <div className="study-intro-preview study-about-preview" data-refined-opening="" data-profile-first="">
-    <PortfolioAboutStudy detailed profileFirst cloudAbove confirmed />
-  </div>;
+  return <ExperienceVariantContext value="ledger">
+    <ProjectRowVariantContext value="p2">
+      <div className="study-intro-preview study-about-preview" data-refined-opening="" data-profile-first=""
+        data-cloud-theme="" data-typo="product" data-intro="i1" data-proj="p2">
+        <PortfolioAboutStudy detailed profileFirst cloudAbove confirmed />
+      </div>
+    </ProjectRowVariantContext>
+  </ExperienceVariantContext>;
 }

@@ -1,4 +1,7 @@
 export const INTRO = {
+  mobileQuery: '(max-width: 768px)',
+  mobileScrollScreens: 2.2,
+  mobileScrubSeconds: 0.18,
   scrollScreens: 4,
   openingEnd: 0.24,
   startCueTarget: 0.26,

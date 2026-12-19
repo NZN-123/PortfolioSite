@@ -1,0 +1,87 @@
+/* 보완 요소: 상시 도구 목록, 작품 메타, 연락 푸터, 비교 막대. */
+.skill-laptop-tools {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 34em;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--profile-secondary);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.skill-laptop-tools li { white-space: nowrap; }
+.skill-laptop-tools li:not(:last-child)::after { content: '·'; margin-inline: .45em; font-weight: 400; opacity: .7; }
+
+[data-project-layout='trail-follow'] .project-trail-row .project-trail-meta {
+  max-width: none;
+  margin-top: 4px;
+  font-size: .8125rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.portfolio-contact {
+  position: relative;
+  z-index: 1;
+  padding: 0 clamp(22px, 6.2vw, 110px) 96px;
+  background: var(--contact-ground, #fff);
+  color: var(--contact-ink, #24313a);
+}
+.portfolio-contact-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  width: min(100%, 1320px);
+  margin-inline: auto;
+  padding-top: 24px;
+  border-top: 1px solid var(--contact-rule, #b1bfc4);
+}
+.portfolio-contact h2 { margin: 0; font-size: 1rem; font-weight: 650; letter-spacing: -.01em; }
+.portfolio-contact-email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-decoration: none;
+}
+.portfolio-contact-email:hover { text-decoration: underline; text-underline-offset: .28em; }
+.portfolio-contact-actions { display: flex; gap: 8px; margin-left: auto; }
+.portfolio-contact-actions button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--contact-rule, #b1bfc4);
+  border-radius: 22px;
+  background: transparent;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.portfolio-contact-actions button:first-child { min-width: 104px; }
+.portfolio-contact-actions button:hover { border-color: currentColor; }
+.portfolio-contact :focus-visible { outline: 2px solid var(--contact-focus, #28516a); outline-offset: 3px; }
+
+@media (max-width: 650px) {
+  .portfolio-contact { padding-inline: 20px; }
+  .portfolio-contact-actions { width: 100%; margin-left: 0; }
+  [data-project-layout='trail-follow'] .project-trail-row { flex-direction: column; align-items: flex-start; }
+}
+/* 도구 목록이 더해진 만큼 설명 칸을 넓힌다. 스크롤 계산은 실제 높이를 재므로 그대로 동작한다. */
+@media (max-width: 760px) {
+  .skill-laptop-story[data-copy-version='updated'] .skill-laptop-scroll-copy { block-size: clamp(310px, 43svh, 350px); }
+  .skill-laptop-story[data-copy-version='updated'] .skill-laptop-track { inset-block-start: 7%; block-size: 86%; }
+  .skill-laptop-story[data-copy-version='updated'] .skill-laptop-copy-viewport {
+    mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 88%, transparent 98%);
+  }
+  .skill-laptop-tools { margin-top: 8px; font-size: .8125rem; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .skill-laptop-story[data-copy-version='updated'] .skill-laptop-scroll-copy { min-block-size: 440px; }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .skill-laptop-story[data-copy-version='updated'] .skill-laptop-scroll-copy { min-block-size: 540px; }
+}

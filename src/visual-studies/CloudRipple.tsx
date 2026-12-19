@@ -1,22 +1,30 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { INTRO } from '../intro/introConfig';
+import { observeMotionVisibility } from '../intro/motionVisibility';
+
+export function useCloudFilter() {
+  const [media] = useState(() => window.matchMedia(INTRO.mobileQuery + ', (prefers-reduced-motion: reduce)'));
+  const [enabled, setEnabled] = useState(() => !media.matches);
+  useEffect(() => {
+    const sync = () => setEnabled(!media.matches);
+    media.addEventListener('change', sync);
+    sync();
+    return () => media.removeEventListener('change', sync);
+  }, [media]);
+  return enabled;
+}
 
 export function CloudRipple({ id, active, scale = 29 }: { id: string; active: boolean; scale?: number }) {
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const svg = svgRef.current!;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const syncPlayback = () => {
-      if (active && !document.hidden && !motion.matches) svg.unpauseAnimations();
+    svg.pauseAnimations();
+    if (!active) return;
+    return observeMotionVisibility(svg.parentElement!, playing => {
+      if (playing) svg.unpauseAnimations();
       else svg.pauseAnimations();
-    };
-    syncPlayback();
-    document.addEventListener('visibilitychange', syncPlayback);
-    motion.addEventListener('change', syncPlayback);
-    return () => {
-      document.removeEventListener('visibilitychange', syncPlayback);
-      motion.removeEventListener('change', syncPlayback);
-    };
+    });
   }, [active]);
 
   return (

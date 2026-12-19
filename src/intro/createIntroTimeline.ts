@@ -9,7 +9,7 @@ export type IntroTimeline = {
   getProgress: () => number;
   apply: () => void;
   refresh: () => void;
-  seek: (progress: number, behavior?: ScrollBehavior) => void;
+  seek: (progress: number, behavior?: ScrollBehavior, offset?: number) => void;
   dispose: () => void;
 };
 
@@ -18,6 +18,8 @@ export function createIntroTimeline({ section, stage, onFrame }: {
   stage: HTMLElement;
   onFrame: (frame: IntroFrame) => void;
 }): IntroTimeline {
+  const mobile = window.matchMedia(INTRO.mobileQuery);
+  const scrub = () => mobile.matches ? INTRO.mobileScrubSeconds : INTRO.scrubSeconds;
   const proxy = { progress: 0 };
   let timeline: gsap.core.Timeline;
   const apply = () => onFrame(sampleIntro(proxy.progress));
@@ -28,11 +30,14 @@ export function createIntroTimeline({ section, stage, onFrame }: {
         trigger: section,
         pin: stage,
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * INTRO.scrollScreens)}`,
-        scrub: INTRO.scrubSeconds,
+        end: () => `+=${Math.round(window.innerHeight * (mobile.matches ? INTRO.mobileScrollScreens : INTRO.scrollScreens))}`,
+        scrub: scrub(),
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        onRefresh: apply,
+        onRefresh: trigger => {
+          trigger.getTween()?.duration(scrub());
+          apply();
+        },
       },
     });
     timeline.to(proxy, { progress: 1, duration: 1, ease: 'none' });
@@ -43,9 +48,15 @@ export function createIntroTimeline({ section, stage, onFrame }: {
     getProgress: () => proxy.progress,
     apply,
     refresh: () => timeline.scrollTrigger?.refresh(),
-    seek: (progress, behavior = 'smooth') => {
+    seek: (progress, behavior = 'smooth', offset = 0) => {
       const trigger = timeline.scrollTrigger;
-      if (trigger) window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * clamp01(progress), behavior });
+      if (!trigger) return;
+      const top = trigger.start + (trigger.end - trigger.start) * clamp01(progress) + offset;
+      window.scrollTo({ top, behavior });
+      if (behavior === 'instant') {
+        ScrollTrigger.update();
+        trigger.getTween()?.progress(1);
+      }
     },
     dispose: () => context.revert(),
   };

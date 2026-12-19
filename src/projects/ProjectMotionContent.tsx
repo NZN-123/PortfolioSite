@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent } from 'react';
 import { projects } from './projects';
+import { ProjectRowVariantContext } from './projectRowVariant';
 import { useOpenProject } from './ProjectReader';
 import { CoverImage, PdfLink, ProjectArrow } from './ProjectStudyMedia';
 import type { createProjectOrbit } from './createProjectOrbit';
@@ -8,6 +9,8 @@ import type { OrbitProjectLayout, TrailProjectLayout } from './projectStudies';
 import type { TrailMotion } from './trailFollowOptions';
 import './project-motion-studies.css';
 import './project-refinements.css';
+
+const metaOf = ({ period, role }: (typeof projects)[number]) => [period, role].filter(Boolean).join(' · ');
 
 const reduceMotion = '(prefers-reduced-motion: reduce)';
 
@@ -207,6 +210,7 @@ export function ProjectTrail({ layout, coverMotion, items = projects, previewBes
   items?: typeof projects;
   previewBesideRow?: boolean;
 }) {
+  const rowVariant = useContext(ProjectRowVariantContext);
   const [state, setState] = useState<{ active: number; previous: number | null }>({ active: 0, previous: null });
   const preview = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -280,7 +284,12 @@ export function ProjectTrail({ layout, coverMotion, items = projects, previewBes
         </PdfLink>
         {film && <CoverImage project={after} className="project-film-edge project-film-after" />}
       </div>
-      <div className="project-trail-label"><p lang="en">{selected.title}</p><PdfLink project={selected} /></div>
+      <div className="project-trail-label">
+        {rowVariant
+          ? <div><p lang="en">{selected.title}</p><span className="project-trail-label-meta">{metaOf(selected)}</span></div>
+          : <p lang="en">{selected.title}</p>}
+        <PdfLink project={selected} />
+      </div>
     </div>
     <ul ref={list} className="project-trail-list" aria-label="프로젝트 목록"
       onPointerMove={previewBesideRow ? undefined : event => {
@@ -294,8 +303,11 @@ export function ProjectTrail({ layout, coverMotion, items = projects, previewBes
         <li key={project.pdf} data-active={state.active === index}
           onFocus={() => show(index)} onPointerEnter={event => { if (event.pointerType === 'mouse') show(index); }}>
           <PdfLink project={project} className="project-trail-row">
-            <div><h3 lang="en">{project.title}</h3><p>{project.description}</p></div>
-            <span>PDF <ProjectArrow /></span>
+            <div>
+              <h3 lang="en">{project.title}</h3><p>{rowVariant ? project.summary : project.description}</p>
+              {metaOf(project) && <p className="project-trail-meta">{metaOf(project)}</p>}
+            </div>
+            {rowVariant ? <i className="project-trail-cue" aria-hidden="true"><ProjectArrow direction="next" /></i> : <span>프로젝트 보기</span>}
           </PdfLink>
           <button type="button" aria-label={`${project.title} 표지 미리보기`}
             aria-pressed={state.active === index} onClick={() => show(index)}>

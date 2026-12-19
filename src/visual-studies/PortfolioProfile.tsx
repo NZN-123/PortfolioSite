@@ -19,19 +19,20 @@ const strengths = [
     id: 'explore',
     keyword: '탐색',
     title: '탐색 흐름 설계',
-    description: '필요한 정보를 찾고 비교한 뒤 선택하기까지의 순서를 설계합니다.',
+    description: '필요한 정보를 찾고 비교한 뒤 선택까지 이어지는 흐름을 설계합니다.',
   },
   {
     id: 'structure',
     keyword: '구조',
     title: 'UI 구조화',
-    description: '화면마다 역할을 나누고, 반복해서 쓰는 버튼과 입력 요소에 공통 규칙을 만듭니다.',
+    description: '화면마다 역할을 나누고 반복되는 버튼과 입력 요소에 규칙을 만듭니다.',
   },
   {
     id: 'coherence',
     keyword: '일관성',
     title: '시각적 일관성',
-    description: '색과 서체, 이미지의 기준을 정해 여러 화면에서 같은 인상이 이어지도록 조율합니다.',
+    // '여러 화면에서'가 줄 끝에서 갈라지지 않게 줄바꿈 없는 공백을 쓴다.
+    description: '색과 서체, 이미지 기준을 정해 여러\u00a0화면에서 같은 인상을 잇습니다.',
   },
 ] as const;
 
@@ -135,7 +136,8 @@ export function PortfolioProfile({ profileFirst, cloudAbove, confirmed }: { prof
       <div className="portfolio-profile-layout" data-profile-layout={layout}>
         <header className="portfolio-about-inner portfolio-profile-header">
           <div className="portfolio-profile-identity">
-            <h2 id="about-title" tabIndex={-1}>소개</h2>
+            {/* 확정 화면에서는 ABOUT 라벨만 보이고 '소개'는 스크린 리더에 남긴다. */}
+            <h2 id="about-title" tabIndex={-1}>{confirmed ? <span className="sr-only">소개</span> : '소개'}</h2>
             <p className="portfolio-profile-name">
               <strong>{confirmed ? portfolioResume.name : '이름'}</strong>
               <span>{confirmed ? portfolioResume.role : 'UI/UX 디자인'}</span>
@@ -149,12 +151,13 @@ export function PortfolioProfile({ profileFirst, cloudAbove, confirmed }: { prof
               ? portfolioResume.lead
               : '복잡한 정보를 정리해 다음 행동이 보이는 화면을 설계합니다.'}</p>
             <p className="portfolio-about-detail">{confirmed
-              ? portfolioResume.detail
+              ? portfolioResume.detail.split('. ').map((sentence, index, all) =>
+                <span key={sentence}>{index < all.length - 1 ? `${sentence}. ` : sentence}</span>)
               : '사람들이 어디에서 멈추고 무엇을 확인하는지 살핀 뒤, 필요한 정보와 다음에 할 일을 가까이 배치합니다.'}</p>
             {profileFirst && <a className="portfolio-profile-work-link" href="#projects-title">작품 바로 보기 <span aria-hidden="true">↓</span></a>}
           </div>
-          {(layout === 'photo' || layout === 'hybrid') && <img className="portfolio-profile-photo" src={`${handAssetsPath}cloud-pass.webp`}
-            alt="" width="1672" height="941" loading="lazy" />}
+          {(layout === 'photo' || layout === 'hybrid') && <img className="portfolio-profile-photo" src={confirmed ? portfolioResume.photo.src : `${handAssetsPath}cloud-pass.webp`}
+            alt={confirmed ? portfolioResume.photo.alt : ''} width="1672" height="941" loading="lazy" />}
         </header>
 
         <div className="portfolio-profile-columns">

@@ -17,8 +17,10 @@ export function PdfPagePreviews({ pages, scrollArea, open }: {
   const stripRatio = sizes.reduce((height, size) => height + size.height / size.width, 0);
 
   useEffect(() => {
+    if (!open) return;
     const content = scrollArea.current;
     if (!content) return;
+    destination.current = null;
     const elements = Array.from(content.querySelectorAll<HTMLElement>('.reader-page'));
     pageElements.current = elements;
     let frame = 0;
@@ -47,15 +49,18 @@ export function PdfPagePreviews({ pages, scrollArea, open }: {
       schedule();
     });
     resize.observe(content);
+    if (elements[0]) resize.observe(elements[0]);
     content.addEventListener('scroll', schedule, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
+      drag.current = null;
       resize.disconnect();
       content.removeEventListener('scroll', schedule);
     };
-  }, [pages, scrollArea]);
+  }, [open, pages, scrollArea]);
 
   useEffect(() => {
+    if (!open) return;
     const strip = rail.current;
     const button = strip?.children.item(active);
     if (!strip || !button || !strip.clientHeight || drag.current?.moved) return;

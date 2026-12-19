@@ -1,0 +1,108 @@
+/*
+ * 확정 디테일: 소개(I1 타이포 + I2 1:1 정사각 이미지), 강점(3장 2줄 정렬), 프로젝트(P2 썸네일 유지 + 프리뷰 하단 집중).
+ * 색과 크기는 cloud-theme.css의 --c-*, typography-variants.css의 --t-* 토큰을 그대로 쓴다.
+ */
+
+/* ── 강점: 세 장 모두 고른 두 줄 ── */
+.study-about-preview[data-typo] [data-strength-style='product'] .portfolio-profile-strength-copy p {
+  max-width: 23em;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+/* ── 소개: 큰 제목을 빼고 ABOUT 라벨 + 이름 중심(I1) + 1:1 정사각 프레임(I2) ── */
+.study-about-preview[data-intro] {
+  & #about-title::before { margin-bottom: 0; }
+  & .portfolio-profile-name { gap: 4px 14px; margin-top: 8px; }
+  & .portfolio-profile-name strong {
+    font-size: var(--t-title);
+    font-weight: var(--t-title-weight);
+    letter-spacing: var(--t-title-track);
+    line-height: 1.2;
+  }
+  & .portfolio-profile-name span { color: var(--c-accent); font-size: 1.125rem; font-weight: 650; letter-spacing: -.015em; }
+  & .portfolio-profile-introduction { margin-top: clamp(20px, 2vw, 28px); }
+  & .portfolio-profile .portfolio-about-lead { max-width: none; font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); font-weight: 650; }
+  & .portfolio-profile .portfolio-about-detail { text-wrap: pretty; }
+  & .portfolio-profile-work-link { margin-top: 16px; }
+
+  & .portfolio-profile-header {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: 0 var(--c-grid-gap);
+  }
+  & .portfolio-profile-identity { grid-area: 2 / 2 / 3 / -1; }
+  & .portfolio-profile-introduction { grid-area: 3 / 2 / 4 / -1; }
+  & .portfolio-profile-photo {
+    grid-area: 1 / 1 / 5 / 2;
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    aspect-ratio: 1;
+    object-position: 76% center;
+    padding: 6px;
+    border: 1px solid #fff;
+    border-radius: 16px;
+    background: #ffffff80;
+    box-shadow: 0 20px 44px -28px #2f52708c;
+  }
+}
+
+@media (min-width: 1101px) {
+  .study-about-preview[data-intro] .portfolio-profile .portfolio-about-detail {
+    max-width: none;
+    & > span { display: block; text-wrap: balance; }
+  }
+}
+
+@media (max-width: 760px) {
+  .study-about-preview[data-intro] {
+    & .portfolio-profile-header { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    & :is(.portfolio-profile-photo, .portfolio-profile-identity, .portfolio-profile-introduction) { grid-area: auto; }
+    & .portfolio-profile-photo { order: -1; width: 144px; margin-bottom: 26px; }
+  }
+}
+
+/* ── 프로젝트(P2): 왼쪽 썸네일 유지 + 오른쪽 프리뷰 아래로 제목·기간·역할·버튼 집중 ── */
+#projects-title { scroll-margin-top: 64px; }
+.study-about-preview[data-proj] [data-project-layout='trail-follow'] {
+  & .project-trail-label { align-items: flex-start; gap: 16px; padding-top: 16px; }
+  & .project-trail-label-meta {
+    display: block;
+    margin-top: 3px;
+    color: var(--c-muted);
+    font-size: var(--t-meta);
+    font-weight: var(--t-meta-weight);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  & .project-trail-label .project-interaction-pdf {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 22px;
+    background: var(--c-accent);
+    color: #fff;
+    text-decoration: none;
+    transition: background-color .2s;
+    &:hover { background: var(--c-ink); }
+    &:focus-visible { border-radius: 22px; }
+  }
+  & .project-trail-row { position: relative; justify-content: flex-start; }
+  & .project-trail-row > div { min-width: 0; flex: 1; }
+  & .project-trail-row p { max-width: none; text-wrap: balance; }
+  & .project-trail-cue { display: none; color: var(--c-accent); }
+}
+
+@media (min-width: 821px) {
+  .study-about-preview[data-proj='p2'] [data-project-layout='trail-follow'] .project-trail-row .project-trail-meta { display: none; }
+}
+
+@media (max-width: 820px) {
+  .study-about-preview[data-proj] [data-project-layout='trail-follow'] {
+    & .project-trail-label { align-items: center; padding-top: 12px; }
+    & .project-trail-label-meta { display: none; }
+  }
+}

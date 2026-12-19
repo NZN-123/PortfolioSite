@@ -1,4 +1,5 @@
 import { useEffect, useRef, useId } from 'react';
+import { observeMotionVisibility } from '../intro/motionVisibility';
 import './desk-motion.css';
 
 // Both illustrations use a single clock per visible scene, without React renders per frame.
@@ -7,8 +8,6 @@ function useScene(duration: number, setup: (svg: SVGSVGElement) => (phase: numbe
   useEffect(() => {
     const svg = ref.current!;
     const draw = setup(svg);
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    let visible = false;
     let frame = 0;
     let elapsed = 0;
     let last = 0;
@@ -18,20 +17,14 @@ function useScene(duration: number, setup: (svg: SVGSVGElement) => (phase: numbe
       draw((elapsed % duration) / duration);
       frame = requestAnimationFrame(tick);
     }
-    function sync() {
+    const disconnect = observeMotionVisibility(svg, (playing, reduced) => {
       cancelAnimationFrame(frame);
       last = 0;
-      if (reduce.matches) draw(.98);
-      else if (visible && !document.hidden) frame = requestAnimationFrame(tick);
-    }
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
-    observer.observe(svg);
-    reduce.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', sync);
+      if (reduced) draw(.98);
+      else if (playing) frame = requestAnimationFrame(tick);
+    });
     return () => {
-      observer.disconnect();
-      reduce.removeEventListener('change', sync);
-      document.removeEventListener('visibilitychange', sync);
+      disconnect();
       cancelAnimationFrame(frame);
     };
   }, [duration, setup]);

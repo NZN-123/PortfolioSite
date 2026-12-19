@@ -54,8 +54,9 @@ function LaptopFrame({ children }: { children: ReactNode }) {
   </div>;
 }
 
-function StepCopy({ kind, checklist = false, version = 'original' }: {
+function StepCopy({ kind, tools, checklist = false, version = 'original' }: {
   kind: SkillMotionKind;
+  tools?: string[];
   checklist?: boolean;
   version?: SkillCopyVersion;
 }) {
@@ -66,6 +67,9 @@ function StepCopy({ kind, checklist = false, version = 'original' }: {
     <span className="skill-laptop-label">{label}</span>
     <h4>{title}</h4>
     <p>{originalChecklist ? '수정한 항목을 하나씩 체크하며 팀과 진행 상황을 공유합니다. 스크롤하면 체크가 순서대로 진행됩니다.' : description}</p>
+    {tools && <ul className="skill-laptop-tools" aria-label={`${label} 도구`} lang="en">
+      {tools.map(tool => <li key={tool}>{tool}</li>)}
+    </ul>}
   </div>;
 }
 
@@ -91,8 +95,11 @@ export function SkillLaptopScroll({ steps, theme, transition, reviewMode, copyVe
     let frame: number | null = null;
     let current: number | undefined;
     let checked: number | undefined;
+    let lastChapter: number | undefined;
+    let lastFocus: number | undefined;
     let needsMeasure = true;
     let introTransform = introPin?.style.transform;
+    let introStatus = introPin?.dataset.status;
 
     const measure = () => {
       const narrow = window.innerWidth <= 760;
@@ -118,6 +125,8 @@ export function SkillLaptopScroll({ steps, theme, transition, reviewMode, copyVe
       const { start, travel } = geometry.current;
       const distance = Math.min(Math.max(0, window.scrollY - start), travel);
       const chapter = distance / travel * steps.length;
+      if (chapter === lastChapter) return;
+      lastChapter = chapter;
       const index = Math.min(Math.floor(chapter), steps.length - 1);
       const boundary = Math.round(chapter);
       // Overlap the scenes around their end and opening holds.
@@ -125,7 +134,10 @@ export function SkillLaptopScroll({ steps, theme, transition, reviewMode, copyVe
       const eased = blend * blend * (3 - 2 * blend);
       const focus = Math.min(steps.length - 1, Math.max(0, boundary - 1 + eased));
       panel.style.setProperty('--laptop-chapter', String(chapter));
-      panel.style.setProperty('--laptop-focus', String(focus));
+      if (focus !== lastFocus) {
+        panel.style.setProperty('--laptop-focus', String(focus));
+        lastFocus = focus;
+      }
       if (reviewMode === 'checklist' && reviewIndex >= 0) {
         const reviewPhase = chapter - reviewIndex;
         const nextChecks = reviewCheckpoints.reduce((count, threshold) => count + Number(reviewPhase >= threshold), 0);
@@ -152,11 +164,13 @@ export function SkillLaptopScroll({ steps, theme, transition, reviewMode, copyVe
     if (profile) resize.observe(profile);
     const pinObserver = new MutationObserver(() => {
       const transform = introPin?.style.transform;
-      if (transform === introTransform) return;
+      const status = introPin?.dataset.status;
+      if (transform === introTransform && status === introStatus) return;
       introTransform = transform;
+      introStatus = status;
       remeasure();
     });
-    if (introPin) pinObserver.observe(introPin, { attributes: true, attributeFilter: ['style'] });
+    if (introPin) pinObserver.observe(introPin, { attributes: true, attributeFilter: ['style', 'data-status'] });
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', remeasure);
     update();
@@ -203,9 +217,9 @@ export function SkillLaptopScroll({ steps, theme, transition, reviewMode, copyVe
       <div className="skill-laptop-scroll-copy" style={{ '--laptop-active': active } as CSSProperties}>
         <div className="skill-laptop-copy-viewport">
           <ol className="skill-laptop-track">
-            {steps.map(({ kind }, index) => <li key={kind} aria-current={index === active ? 'step' : undefined}
+            {steps.map(({ kind, tools }, index) => <li key={kind} aria-current={index === active ? 'step' : undefined}
               style={{ '--laptop-index': index } as CSSProperties}>
-              <StepCopy kind={kind} version={copyVersion} checklist={kind === 'review' && reviewMode === 'checklist'} />
+              <StepCopy kind={kind} version={copyVersion} tools={copyVersion === 'updated' ? tools : undefined} checklist={kind === 'review' && reviewMode === 'checklist'} />
             </li>)}
           </ol>
         </div>

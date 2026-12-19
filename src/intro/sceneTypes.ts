@@ -32,7 +32,7 @@ export type HandSceneOptions = {
   cloudReveal?: boolean;
   signal?: AbortSignal;
   onReady?: (diagnostics: HandSceneDiagnostics) => void;
-  onError?: (error: Error) => void;
+  onError?: (error: Error, stage: string) => void;
 };
 
 export type HandSceneController = {

@@ -1,0 +1,76 @@
+/* 확정 경험 섹션(E2 · 원장 펼침). cloud-theme.css의 --c-*, typography-variants.css의 --t-* 토큰을 따른다. */
+.xp {
+  --xp-ease: cubic-bezier(.22, .72, .25, 1);
+  color: var(--c-ink);
+}
+.portfolio-profile-columns .xp h4 { margin: 0; letter-spacing: -.015em; }
+.xp ul { margin: 0; padding: 0; list-style: none; }
+.xp strong { font-size: var(--t-row); font-weight: var(--t-row-weight); letter-spacing: -.015em; line-height: 1.45; }
+.xp-meta {
+  color: var(--c-muted);
+  font-size: var(--t-meta);
+  font-weight: var(--t-meta-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.xp-ledger > section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--c-grid-gap);
+  padding-block: 14px;
+  border-top: 1px solid var(--c-rule);
+}
+.xp-ledger > section:first-child { border-top: 0; padding-top: 0; }
+.xp-ledger h4 { font-size: var(--t-item); font-weight: var(--t-item-weight); line-height: 52px; }
+.xp-ledger h4 span {
+  margin-left: 6px;
+  color: var(--c-accent);
+  font-size: .875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.xp-ledger .xp-rows { grid-column: 2 / -1; }
+.xp-ledger .xp-rows li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  min-height: 52px;
+  padding-block: 10px;
+  transition: color .18s;
+}
+.xp-ledger .xp-rows li + li { border-top: 1px solid #eaeff3; }
+.xp-ledger .xp-rows li::before {
+  content: '';
+  position: absolute;
+  inset: 10px auto 10px -14px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--c-accent);
+  transform: scaleY(0);
+  transition: transform .22s var(--xp-ease);
+}
+.xp-ledger .xp-meta { flex: none; text-align: right; }
+
+@media (hover: hover) {
+  .xp-ledger .xp-rows li:hover { color: var(--c-accent); }
+  .xp-ledger .xp-rows li:hover::before { transform: none; }
+}
+
+@media (max-width: 760px) {
+  .xp-ledger > section { display: block; padding-block: 20px 12px; }
+  .xp-ledger h4 { line-height: 1.4; margin-bottom: 6px; }
+  .xp-ledger .xp-rows li { min-height: 48px; }
+  .xp-ledger .xp-rows li::before { left: -10px; }
+}
+@media (max-width: 480px) {
+  .xp-ledger .xp-rows li { flex-wrap: wrap; align-items: baseline; }
+  .xp-ledger .xp-meta { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-ledger .xp-rows li,
+  .xp-ledger .xp-rows li::before { transition: none; }
+}

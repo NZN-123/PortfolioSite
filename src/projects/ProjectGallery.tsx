@@ -45,7 +45,7 @@ export function ProjectGallery({ galleryRef, introHref = '/#intro', introLabel =
               <div className="project-cover"><img src={project.thumbnail} alt="" width="1200" height="675" /></div>
               <div className="card-heading">
                 <h3 lang="en">{project.title}</h3>
-                <span className="card-link">PDF 보기 <span aria-hidden="true">↗</span></span>
+                <span className="card-link">프로젝트 보기</span>
               </div>
               <p>{project.description}</p>
             </PdfLink>
