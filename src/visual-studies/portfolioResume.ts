@@ -3,7 +3,7 @@ export const portfolioResume = {
   role: '프로덕트 디자이너',
   email: 'uijinnnn609@naver.com',
   // 캐릭터나 인물 사진으로 바꿀 때는 이 두 값만 고친다. 사람이 나오면 alt도 채운다.
-  photo: { src: '/assets/visual-studies/hand-scenes/cloud-pass.webp', alt: '' },
+  photo: { src: '/assets/profile-mascot.webp', alt: '안경을 쓴 3D 구름 마스코트 캐릭터' },
   lead: '새로운 기술은 직접 써보고 판단합니다.',
   detail: 'UX/UI 디자인을 바탕으로 프론트엔드·백엔드와 기획을 배우고 있습니다. 제품이 만들어지는 전 과정을 이해하며 사용자의 관점과 기술적 실행력을 함께 키우고 있습니다.',
   tools: {

@@ -39,7 +39,7 @@
     max-width: 360px;
     height: auto;
     aspect-ratio: 1;
-    object-position: 76% center;
+    object-position: center;
     padding: 6px;
     border: 1px solid #fff;
     border-radius: 16px;
@@ -59,7 +59,7 @@
   .study-about-preview[data-intro] {
     & .portfolio-profile-header { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
     & :is(.portfolio-profile-photo, .portfolio-profile-identity, .portfolio-profile-introduction) { grid-area: auto; }
-    & .portfolio-profile-photo { order: -1; width: 144px; margin-bottom: 26px; }
+    & .portfolio-profile-photo { order: -1; width: min(100%, 232px); margin-bottom: 26px; }
   }
 }
 

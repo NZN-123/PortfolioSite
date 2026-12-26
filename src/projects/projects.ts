@@ -19,7 +19,7 @@ export const projects: Project[] = [
     summary: '아르바이트생과 사업주의 출퇴근 기록·급여 계산 서비스',
     period: '2025.12 – 2026.01 (2주)',
     role: '3인 팀 · 기획·디자인 33%',
-    thumbnail: '/portfolios/covers/workcheck.jpg',
+    thumbnail: '/portfolios/pages/workcheck/1-1080.webp',
     pdf: '/portfolios/workcheck.pdf',
   },
   {
@@ -29,7 +29,7 @@ export const projects: Project[] = [
     summary: '여행지에서 보낼 하루를 먼저 둘러보는 여행 서비스',
     period: '2026.09 – 11',
     role: '개인 · UX/UI · 웹/앱',
-    thumbnail: '/portfolios/covers/livere.jpg',
+    thumbnail: '/portfolios/pages/livere/1-1080.webp',
     pdf: '/portfolios/livere.pdf',
   },
   {
@@ -37,9 +37,9 @@ export const projects: Project[] = [
     title: 'HOME EZ',
     description: '집 안의 환경과 기기를 한 화면에서 관리하는 AI 기반 스마트홈 서비스.',
     summary: '집 안 환경과 기기를 한 화면에서 관리하는 AI 스마트홈',
-    period: '2025.02 – 04',
+    period: '2025.03 – 05',
     role: '4인 팀 · UX 25% · UI 100%',
-    thumbnail: '/portfolios/covers/home-ez.jpg',
+    thumbnail: '/portfolios/pages/home-ez/1-1080.webp',
     pdf: '/portfolios/home-ez.pdf',
   },
   {
